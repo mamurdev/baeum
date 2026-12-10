@@ -9,18 +9,22 @@ import {
 } from "../libs/types/enrollment";
 import { shapeIntoMongooseObjectId } from "../libs/config";
 import Errors, { HttpCode, Message } from "../libs/errors";
-import { ObjectId } from "mongoose";
+import mongoose, { ObjectId } from "mongoose";
 import MemberService from "./Member.service";
 import { EnrollmentStatus } from "../libs/enums/enrollment.enum";
+import CourseModel from "../schema/Course.model";
+import { CourseStatus } from "../libs/enums/course.enum";
 
 class EnrollmentService {
   private readonly enrollmentModel;
   private readonly enrollmentItemModel;
+  private readonly courseModel;
   private readonly memberService;
 
   constructor() {
     this.enrollmentModel = EnrollmentModel;
     this.enrollmentItemModel = EnrollmentItemModel;
+    this.courseModel = CourseModel;
     this.memberService = new MemberService();
   }
 
@@ -28,8 +32,49 @@ class EnrollmentService {
     member: Member,
     input: EnrollmentItemInput[],
   ): Promise<Enrollment> {
+    if (!Array.isArray(input) || input.length === 0) {
+      throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
+    }
+
+    const idStrings = input.map((item) => {
+      if (!item?.courseId || !mongoose.isValidObjectId(item.courseId)) {
+        throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
+      }
+      return String(item.courseId);
+    });
+
+    if (new Set(idStrings).size !== idStrings.length) {
+      throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
+    }
+
+    const courseObjectIds = idStrings.map((id) =>
+      shapeIntoMongooseObjectId(id),
+    );
+    const courses = await this.courseModel
+      .find({
+        _id: { $in: courseObjectIds },
+        courseStatus: CourseStatus.PROCESS,
+      })
+      .exec();
+
+    const priceMap = new Map<string, number>();
+    for (const course of courses) {
+      priceMap.set(String(course._id), course.coursePrice);
+    }
+
+    const verifiedInput: EnrollmentItemInput[] = input.map((item) => {
+      const serverPrice = priceMap.get(String(item.courseId));
+      if (serverPrice === undefined) {
+        throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
+      }
+      return {
+        ...item,
+        coursePrice: serverPrice,
+      };
+    });
+
     const memberId = shapeIntoMongooseObjectId(member._id);
-    const amount = input.reduce(
+    const amount = verifiedInput.reduce(
       (accumulator: number, item: EnrollmentItemInput) => {
         return accumulator + item.coursePrice;
       },
@@ -44,7 +89,7 @@ class EnrollmentService {
 
       const enrollmentId = newEnrollment._id;
       console.log("enrollmentId:", enrollmentId);
-      await this.recordEnrollmentItem(enrollmentId, input);
+      await this.recordEnrollmentItem(enrollmentId, verifiedInput);
 
       return newEnrollment;
     } catch (err) {
