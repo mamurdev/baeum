@@ -1,0 +1,453 @@
+<%- include('includes/header') %>
+<link rel="stylesheet" type="text/css" href="/css/products.css" />
+
+<body>
+  <div class="products-container">
+    <%- include('includes/navbar') %>
+
+    <main class="products-main-wrap">
+      <!-- Header Controls Bar -->
+      <div class="menu-header-bar">
+        <div class="menu-header-left">
+          <h1 class="menu-page-title">
+            <span>Menu &amp; Culinary Catalog</span>
+            <span class="menu-count-badge" id="menu-total-badge"><%= products.length %> Items</span>
+          </h1>
+          <p class="menu-page-subtitle">
+            Manage seasonal dishes, fresh salads, traditional desserts, portion sizes, and live menu availability.
+          </p>
+        </div>
+
+        <div class="menu-controls">
+          <!-- Live Search Box -->
+          <div class="menu-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input
+              type="text"
+              id="menu-search"
+              class="menu-search-input"
+              placeholder="Search recipes, salads, drinks..."
+              autocomplete="off"
+            />
+          </div>
+
+          <!-- New Dish Trigger Button -->
+          <button class="btn-accent" id="process-btn">
+            <i class="fa-solid fa-plus"></i>
+            <span>Add New Product</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- New Dish Creation Panel / Drawer -->
+      <section class="dish-create-card" id="dish-create-card">
+        <div class="dish-create-header">
+          <div class="dish-create-title">
+            <i class="fa-solid fa-bowl-food" style="color: var(--accent-primary);"></i>
+            <span>Add New Culinary Item</span>
+          </div>
+          <button type="button" class="btn-ghost" id="cancel-btn" style="padding: 0.4rem 0.85rem; font-size: 0.8rem;">
+            <i class="fa-solid fa-xmark"></i>
+            <span>Close</span>
+          </button>
+        </div>
+
+        <form
+          action="/admin/product/create"
+          method="POST"
+          enctype="multipart/form-data"
+          id="create-product-form"
+          novalidate
+        >
+          <input type="hidden" name="productStatus" value="PAUSE" />
+          
+          <div class="dish-create-grid">
+            <!-- Product Name -->
+            <div class="burak-form-group">
+              <label class="burak-label" for="form-product-name">
+                <span>Product Name</span>
+                <span class="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="form-product-name"
+                name="productName"
+                class="burak-input"
+                placeholder="e.g. Traditional Gavurdagi Salad"
+                required
+              />
+            </div>
+
+            <!-- Product Category -->
+            <div class="burak-form-group">
+              <label class="burak-label" for="form-product-collection">
+                <span>Culinary Category</span>
+                <span class="required">*</span>
+              </label>
+              <select id="form-product-collection" name="productCollection" class="burak-select product-collection">
+                <option value="DISH" selected>Dishes &amp; Mains</option>
+                <option value="SALAD">Fresh Salads</option>
+                <option value="DESERT">Traditional Desserts</option>
+                <option value="DRINK">Artisanal Drinks</option>
+                <option value="OTHER">Specials &amp; Other</option>
+              </select>
+            </div>
+
+            <!-- Product Price -->
+            <div class="burak-form-group">
+              <label class="burak-label" for="form-product-price">
+                <span>Price ($ / ₺)</span>
+                <span class="required">*</span>
+              </label>
+              <input
+                type="number"
+                id="form-product-price"
+                name="productPrice"
+                class="burak-input"
+                placeholder="e.g. 14.50"
+                step="0.01"
+                min="0"
+                required
+              />
+            </div>
+
+            <!-- Product Left Count -->
+            <div class="burak-form-group">
+              <label class="burak-label" for="form-product-count">
+                <span>Daily Inventory Stock</span>
+                <span class="required">*</span>
+              </label>
+              <input
+                type="number"
+                id="form-product-count"
+                name="productLeftCount"
+                class="burak-input"
+                placeholder="e.g. 25"
+                min="0"
+                required
+              />
+            </div>
+
+            <!-- Dish Size (Shown for non-drink) -->
+            <div class="burak-form-group" id="product-size-group">
+              <label class="burak-label" for="form-product-size">
+                <span>Portion Size</span>
+              </label>
+              <select id="form-product-size" name="productSize" class="burak-select">
+                <option value="SMALL">Small Portion</option>
+                <option value="NORMAL" selected>Standard Serving</option>
+                <option value="LARGE">Large Feast</option>
+                <option value="SET">Platter Set</option>
+              </select>
+            </div>
+
+            <!-- Drink Volume (Shown only for DRINK) -->
+            <div class="burak-form-group" id="product-volume-group" style="display: none;">
+              <label class="burak-label" for="form-product-volume">
+                <span>Beverage Volume</span>
+              </label>
+              <select id="form-product-volume" name="productVolume" class="burak-select" disabled>
+                <option value="0.5">0.5 Liters</option>
+                <option value="1" selected>1.0 Liters</option>
+                <option value="1.2">1.2 Liters</option>
+                <option value="1.5">1.5 Liters</option>
+                <option value="2">2.0 Liters</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Description (REQUIRED in Mongoose Schema) -->
+          <div class="burak-form-group">
+            <label class="burak-label" for="form-product-desc">
+              <span>Recipe Description &amp; Ingredients</span>
+              <span class="required">*</span>
+            </label>
+            <textarea
+              id="form-product-desc"
+              name="productDesc"
+              class="burak-textarea"
+              rows="3"
+              placeholder="e.g. Crisp cucumbers, tomatoes, walnuts, pomegranate molasses, fresh herbs, and extra virgin olive oil."
+              required
+            ></textarea>
+          </div>
+
+          <!-- Image Upload Slots -->
+          <div class="image-upload-section">
+            <label class="burak-label">
+              <span>Culinary Photography (Slot 1 Required)</span>
+              <span class="required">*</span>
+            </label>
+            
+            <div class="image-upload-grid">
+              <!-- Slot 1 (Primary / Required) -->
+              <div class="image-slot" id="slot-1">
+                <span class="image-slot-badge primary">Cover *</span>
+                <img src="" id="preview-1" class="image-slot-preview" alt="Slot 1 Preview" />
+                <div class="image-slot-overlay">
+                  <i class="fa-solid fa-cloud-arrow-up fa-lg"></i>
+                  <span class="overlay-text">Upload Cover</span>
+                </div>
+                <input
+                  type="file"
+                  id="file-input-1"
+                  name="productImages"
+                  class="image-slot-input"
+                  accept="image/jpeg,image/png,image/webp,image/jpg"
+                />
+              </div>
+
+              <!-- Slot 2 -->
+              <div class="image-slot" id="slot-2">
+                <span class="image-slot-badge">Gallery 2</span>
+                <img src="" id="preview-2" class="image-slot-preview" alt="Slot 2 Preview" />
+                <div class="image-slot-overlay">
+                  <i class="fa-solid fa-camera fa-lg"></i>
+                  <span class="overlay-text">Add Photo</span>
+                </div>
+                <input
+                  type="file"
+                  id="file-input-2"
+                  name="productImages"
+                  class="image-slot-input"
+                  accept="image/jpeg,image/png,image/webp,image/jpg"
+                />
+              </div>
+
+              <!-- Slot 3 -->
+              <div class="image-slot" id="slot-3">
+                <span class="image-slot-badge">Gallery 3</span>
+                <img src="" id="preview-3" class="image-slot-preview" alt="Slot 3 Preview" />
+                <div class="image-slot-overlay">
+                  <i class="fa-solid fa-camera fa-lg"></i>
+                  <span class="overlay-text">Add Photo</span>
+                </div>
+                <input
+                  type="file"
+                  id="file-input-3"
+                  name="productImages"
+                  class="image-slot-input"
+                  accept="image/jpeg,image/png,image/webp,image/jpg"
+                />
+              </div>
+
+              <!-- Slot 4 -->
+              <div class="image-slot" id="slot-4">
+                <span class="image-slot-badge">Gallery 4</span>
+                <img src="" id="preview-4" class="image-slot-preview" alt="Slot 4 Preview" />
+                <div class="image-slot-overlay">
+                  <i class="fa-solid fa-camera fa-lg"></i>
+                  <span class="overlay-text">Add Photo</span>
+                </div>
+                <input
+                  type="file"
+                  id="file-input-4"
+                  name="productImages"
+                  class="image-slot-input"
+                  accept="image/jpeg,image/png,image/webp,image/jpg"
+                />
+              </div>
+
+              <!-- Slot 5 -->
+              <div class="image-slot" id="slot-5">
+                <span class="image-slot-badge">Gallery 5</span>
+                <img src="" id="preview-5" class="image-slot-preview" alt="Slot 5 Preview" />
+                <div class="image-slot-overlay">
+                  <i class="fa-solid fa-camera fa-lg"></i>
+                  <span class="overlay-text">Add Photo</span>
+                </div>
+                <input
+                  type="file"
+                  id="file-input-5"
+                  name="productImages"
+                  class="image-slot-input"
+                  accept="image/jpeg,image/png,image/webp,image/jpg"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="dish-create-actions">
+            <button type="button" class="btn-ghost" id="cancel-btn-bottom">Cancel</button>
+            <button type="submit" class="btn-accent" id="create-submit-btn">
+              <i class="fa-solid fa-check"></i>
+              <span>Publish to Menu</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Category Filter Tabs -->
+      <div class="category-filter-bar">
+        <button type="button" class="filter-tab active" data-category="ALL">
+          <i class="fa-solid fa-border-all"></i>
+          <span>All Items</span>
+        </button>
+        <button type="button" class="filter-tab" data-category="DISH">
+          <i class="fa-solid fa-utensils"></i>
+          <span>Dishes</span>
+        </button>
+        <button type="button" class="filter-tab" data-category="SALAD">
+          <i class="fa-solid fa-leaf"></i>
+          <span>Salads</span>
+        </button>
+        <button type="button" class="filter-tab" data-category="DESERT">
+          <i class="fa-solid fa-cake-candles"></i>
+          <span>Desserts</span>
+        </button>
+        <button type="button" class="filter-tab" data-category="DRINK">
+          <i class="fa-solid fa-wine-glass"></i>
+          <span>Drinks</span>
+        </button>
+        <button type="button" class="filter-tab" data-category="OTHER">
+          <i class="fa-solid fa-ellipsis"></i>
+          <span>Other</span>
+        </button>
+      </div>
+
+      <!-- Luxury Products Table -->
+      <div class="burak-table-container">
+        <table class="burak-table">
+          <thead>
+            <tr>
+              <th style="width: 50px;">#</th>
+              <th>Recipe &amp; Ingredients</th>
+              <th>Category</th>
+              <th>Portion / Vol</th>
+              <th>Price</th>
+              <th>Inventory</th>
+              <th style="width: 150px;">Availability</th>
+            </tr>
+          </thead>
+          <!-- <% products.map(function(value, key) { %>
+<tbody style="background: white">
+  <td><%= key + 1 %></td>
+  <td><%= value.productName %></td>
+  <td><%= value.productCollection %></td>
+  <td>
+    <%= value.productCollection === 'DRINK' ? value.productVolume :
+    value.productSize %>
+  </td>
+  <td><%= value.productPrice %></td>
+  <td><%= value.productLeftCount %></td>
+  <td>
+    <select
+      class="spec-select new-product-status"
+      id="<%= value._id %>"
+    >
+      <option value="PAUSE" <%= value.productStatus === 'PAUSE' ? 'selected': '' %>>PAUSE</option>
+      <option value="PROCESS" <%= value.productStatus === 'PROCESS' ? 'selected': '' %>>PROCESS</option>
+      <option value="DELETE" <%= value.productStatus === 'DELETE' ? 'selected': '' %>>DELETE</option>
+    </select>
+  </td>
+</tbody>
+<% }) %>
+-->
+          <tbody id="products-table-body">
+            <% if (products && products.length > 0) { %>
+              <% products.forEach(function(value, index) { %>
+                <tr
+                  class="product-table-row"
+                  data-category="<%= value.productCollection %>"
+                  data-name="<%= value.productName %>"
+                >
+                  <td style="color: var(--text-faint); font-weight: 700;"><%= index + 1 %></td>
+                  <td>
+                    <div class="dish-name-cell">
+                      <div class="dish-thumb-box">
+                        <% if (value.productImages && value.productImages.length > 0) { %>
+                          <img
+                            src="/<%= value.productImages[0] %>"
+                            alt="<%= value.productName %>"
+                            class="dish-thumb-img"
+                            style="width: 56px; height: 56px; min-width: 56px; min-height: 56px; max-width: 56px; max-height: 56px; object-fit: cover; display: block;"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                          />
+                          <i class="fa-solid fa-utensils dish-thumb-placeholder" style="display: none;"></i>
+                        <% } else { %>
+                          <i class="fa-solid fa-utensils dish-thumb-placeholder"></i>
+                        <% } %>
+                      </div>
+                      <div class="dish-info">
+                        <span class="dish-title"><%= value.productName %></span>
+                        <% if (value.productDesc) { %>
+                          <span class="dish-desc-snippet" title="<%= value.productDesc %>">
+                            <%= value.productDesc %>
+                          </span>
+                        <% } %>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="category-chip">
+                      <% if (value.productCollection === 'DISH') { %>
+                        <i class="fa-solid fa-utensils" style="color: #C84B31;"></i>
+                      <% } else if (value.productCollection === 'SALAD') { %>
+                        <i class="fa-solid fa-leaf" style="color: #15803D;"></i>
+                      <% } else if (value.productCollection === 'DESERT' || value.productCollection === 'DESSERT') { %>
+                        <i class="fa-solid fa-cake-candles" style="color: #D97706;"></i>
+                      <% } else if (value.productCollection === 'DRINK') { %>
+                        <i class="fa-solid fa-wine-glass" style="color: #0284C7;"></i>
+                      <% } else { %>
+                        <i class="fa-solid fa-tag"></i>
+                      <% } %>
+                      <span><%= value.productCollection %></span>
+                    </span>
+                  </td>
+                  <td>
+                    <span style="font-weight: 700; color: var(--text-secondary);">
+                      <%= value.productCollection === 'DRINK' ? (value.productVolume + ' L') : value.productSize %>
+                    </span>
+                  </td>
+                  <td>
+                    <span class="dish-price">$<%= Number(value.productPrice).toFixed(2) %></span>
+                  </td>
+                  <td>
+                    <% if (value.productLeftCount <= 0) { %>
+                      <span class="stock-tag stock-out">Out of Stock</span>
+                    <% } else if (value.productLeftCount <= 5) { %>
+                      <span class="stock-tag stock-low"><%= value.productLeftCount %> left</span>
+                    <% } else { %>
+                      <span class="stock-tag stock-in"><%= value.productLeftCount %> in stock</span>
+                    <% } %>
+                  </td>
+                  <td>
+                    <select
+                      class="status-pill-select new-product-status status-<%= value.productStatus %>"
+                      id="<%= value._id %>"
+                      data-id="<%= value._id %>"
+                      data-prev-status="<%= value.productStatus %>"
+                    >
+                      <option value="PROCESS" <%= value.productStatus === 'PROCESS' ? 'selected' : '' %>>PROCESS</option>
+                      <option value="PAUSE" <%= value.productStatus === 'PAUSE' ? 'selected' : '' %>>PAUSE</option>
+                      <option value="DELETE" <%= value.productStatus === 'DELETE' ? 'selected' : '' %>>DELETE</option>
+                    </select>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } %>
+
+            <!-- Empty row when filter returns no matches -->
+            <tr id="users-empty-row" <% if (locals.users && locals.users.length > 0) { %>style="display: none;"<% } %>>
+              <td colspan="7">
+                <div class="table-empty-state">
+                  <div class="table-empty-icon">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                  </div>
+                  <div style="font-weight: 700; font-size: 1.15rem; color: var(--text-primary); margin-bottom: 0.5rem;">
+                    No Menu Items Found
+                  </div>
+                  <div>Select a different category tab or clear your search term.</div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script type="text/javascript" src="/js/products.js"></script>
+
+<%- include('includes/footer') %>

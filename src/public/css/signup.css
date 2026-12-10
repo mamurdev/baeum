@@ -1,0 +1,28 @@
+@import url("/css/login.css");
+
+/* Explicit Avatar Preview Constraints */
+.avatar-preview-box {
+  width: 80px !important;
+  height: 80px !important;
+  min-width: 80px !important;
+  min-height: 80px !important;
+  max-width: 80px !important;
+  max-height: 80px !important;
+  border-radius: var(--radius-lg);
+  overflow: hidden !important;
+  background: #FFFFFF;
+  border: 2px solid rgba(200, 75, 49, 0.3);
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0 !important;
+}
+
+.avatar-preview-img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 80px !important;
+  max-height: 80px !important;
+  object-fit: cover !important;
+  display: block !important;
+}
