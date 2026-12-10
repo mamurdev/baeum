@@ -108,12 +108,12 @@ memberController.getMemberDetail = async (
 memberController.updateMember = async (req: ExtendedRequest, res: Response) => {
   try {
     console.log("updateMember");
-    const { memberNick, memberPhone, memberAddress, memberDesc } = req.body;
+    const { memberNick, memberPhone, memberAddress, memberDescription } = req.body;
     const input = {
       memberNick,
       memberPhone,
       memberAddress,
-      memberDesc,
+      memberDescription,
     } as MemberUpdateInput;
     if (req.file) input.memberImage = req.file.path.replace(/\\/, "/");
     const result = await memberService.updateMember(req.member, input);

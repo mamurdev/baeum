@@ -38,7 +38,7 @@ const memberSchema = new Schema(
       type: String,
     },
 
-    memberDesc: {
+    memberDescription: {
       type: String,
     },
 
