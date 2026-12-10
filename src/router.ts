@@ -6,7 +6,7 @@ import courseController from "./controllers/course.controller";
 import enrollmentController from "./controllers/enrollment.controller";
 
 /* MEMBER */
-router.get("/member/restaurant", memberController.getRestaurant)
+router.get("/member/admin", memberController.getAdmin)
 router.post("/member/login", memberController.login);
 router.post("/member/signup", memberController.signup);
 router.post(

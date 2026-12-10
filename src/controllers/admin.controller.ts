@@ -6,9 +6,9 @@ import { MemberType } from "../libs/enums/member.enum";
 import Errors, { HttpCode, Message } from "../libs/errors";
 
 const memberService = new MemberService();
-const restaurantController: T = {};
+const adminController: T = {};
 
-restaurantController.goHome = (req: Request, res: Response) => {
+adminController.goHome = (req: Request, res: Response) => {
   try {
     console.log("goHome");
     res.render("home");
@@ -19,7 +19,7 @@ restaurantController.goHome = (req: Request, res: Response) => {
   }
 };
 
-restaurantController.getLogin = (req: Request, res: Response) => {
+adminController.getLogin = (req: Request, res: Response) => {
   try {
     console.log("getLogin");
     res.render("login");
@@ -29,7 +29,7 @@ restaurantController.getLogin = (req: Request, res: Response) => {
   }
 };
 
-restaurantController.getSignup = (req: Request, res: Response) => {
+adminController.getSignup = (req: Request, res: Response) => {
   try {
     console.log("getSignup");
     res.render("signup");
@@ -41,7 +41,7 @@ restaurantController.getSignup = (req: Request, res: Response) => {
 
 // -------------------------------------------
 
-restaurantController.processLogin = async (
+adminController.processLogin = async (
   req: AdminRequest,
   res: Response,
 ) => {
@@ -63,7 +63,7 @@ restaurantController.processLogin = async (
   }
 };
 
-restaurantController.processSignup = async (
+adminController.processSignup = async (
   req: AdminRequest,
   res: Response,
 ) => {
@@ -75,7 +75,7 @@ restaurantController.processSignup = async (
 
     const newMember: MemberInput = req.body;
     newMember.memberImage = file?.path.replace(/\\/g, "/");
-    newMember.memberType = MemberType.RESTAURANT;
+    newMember.memberType = MemberType.ADMIN;
     const result = await memberService.processSignup(newMember);
     // TODO: Session Authentication
     req.session.member = result;
@@ -93,7 +93,7 @@ restaurantController.processSignup = async (
   }
 };
 
-restaurantController.checkAuthSession = async (
+adminController.checkAuthSession = async (
   req: AdminRequest,
   res: Response,
 ) => {
@@ -108,7 +108,7 @@ restaurantController.checkAuthSession = async (
   }
 };
 
-restaurantController.logout = async (req: AdminRequest, res: Response) => {
+adminController.logout = async (req: AdminRequest, res: Response) => {
   try {
     req.session.destroy(function () {
       res.redirect("/admin");
@@ -119,7 +119,7 @@ restaurantController.logout = async (req: AdminRequest, res: Response) => {
   }
 };
 
-restaurantController.getUsers = async (req: Request, res: Response) => {
+adminController.getUsers = async (req: Request, res: Response) => {
   try {
     console.log("getUsers");
     const result = await memberService.getUsers();
@@ -140,7 +140,7 @@ restaurantController.getUsers = async (req: Request, res: Response) => {
   }
 };
 
-restaurantController.updateChosenUser = async (req: Request, res: Response) => {
+adminController.updateChosenUser = async (req: Request, res: Response) => {
   try {
     console.log("updateChosenUser");
     const result = await memberService.updateChosenUser(req.body);
@@ -152,12 +152,12 @@ restaurantController.updateChosenUser = async (req: Request, res: Response) => {
   }
 };
 
-restaurantController.verifyRestaurant = (
+adminController.verifyAdmin = (
   req: AdminRequest,
   res: Response,
   next: NextFunction,
 ) => {
-  if (req.session?.member?.memberType === MemberType.RESTAURANT) {
+  if (req.session?.member?.memberType === MemberType.ADMIN) {
     req.member = req.session.member;
     next();
   } else {
@@ -168,4 +168,4 @@ restaurantController.verifyRestaurant = (
   }
 };
 
-export default restaurantController;
+export default adminController;
