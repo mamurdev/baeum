@@ -74,7 +74,7 @@ class CourseService {
       const input: ViewInput = {
         memberId: memberId,
         viewRefId: courseId,
-        viewGroup: ViewGroup.PRODUCT,
+        viewGroup: ViewGroup.COURSE,
       };
       const existView = await this.viewService.checkViewExistence(input);
 
