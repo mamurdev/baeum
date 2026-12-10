@@ -1,0 +1,143 @@
+import EnrollmentItemModel from "../schema/EnrollmentItem.model";
+import EnrollmentModel from "../schema/Enrollment.model";
+import { Member } from "../libs/types/member";
+import {
+  Enrollment,
+  EnrollmentInquiry,
+  EnrollmentItemInput,
+  EnrollmentUpdateInput,
+} from "../libs/types/enrollment";
+import { shapeIntoMongooseObjectId } from "../libs/config";
+import Errors, { HttpCode, Message } from "../libs/errors";
+import { ObjectId } from "mongoose";
+import MemberService from "./Member.service";
+import { EnrollmentStatus } from "../libs/enums/enrollment.enum";
+
+class EnrollmentService {
+  private readonly enrollmentModel;
+  private readonly enrollmentItemModel;
+  private readonly memberService;
+
+  constructor() {
+    this.enrollmentModel = EnrollmentModel;
+    this.enrollmentItemModel = EnrollmentItemModel;
+    this.memberService = new MemberService();
+  }
+
+  public async createEnrollment(
+    member: Member,
+    input: EnrollmentItemInput[],
+  ): Promise<Enrollment> {
+    const memberId = shapeIntoMongooseObjectId(member._id);
+    const amount = input.reduce(
+      (accumulator: number, item: EnrollmentItemInput) => {
+        return accumulator + item.coursePrice;
+      },
+      0,
+    );
+
+    try {
+      const newEnrollment: Enrollment = await this.enrollmentModel.create({
+        enrollmentTotal: amount,
+        memberId: memberId,
+      });
+
+      const enrollmentId = newEnrollment._id;
+      console.log("enrollmentId:", enrollmentId);
+      await this.recordEnrollmentItem(enrollmentId, input);
+
+      return newEnrollment;
+    } catch (err) {
+      console.log("Error, model:createEnrollment:", err);
+      throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
+    }
+  }
+
+  private async recordEnrollmentItem(
+    enrollmentId: ObjectId,
+    input: EnrollmentItemInput[],
+  ): Promise<void> {
+    const promisedList = input.map(async (item: EnrollmentItemInput) => {
+      await this.enrollmentItemModel.create({
+        coursePrice: item.coursePrice,
+        courseId: shapeIntoMongooseObjectId(item.courseId),
+        enrollmentId: enrollmentId,
+      });
+      return "INSERTED";
+    });
+
+    console.log("promisedList:", promisedList);
+    const enrollmentItemsState = await Promise.all(promisedList);
+    console.log("enrollmentItemsState:", enrollmentItemsState);
+  }
+
+  public async getMyEnrollments(
+    member: Member,
+    inquiry: EnrollmentInquiry,
+  ): Promise<Enrollment[]> {
+    const memberId = shapeIntoMongooseObjectId(member._id);
+    const matches = {
+      memberId: memberId,
+      enrollmentStatus: inquiry.enrollmentStatus,
+    };
+
+    const result = await this.enrollmentModel
+      .aggregate([
+        { $match: matches },
+        { $sort: { updatedAt: -1 } },
+        { $skip: (inquiry.page - 1) * inquiry.limit },
+        { $limit: inquiry.limit },
+        {
+          $lookup: {
+            from: "enrollmentItems",
+            localField: "_id",
+            foreignField: "enrollmentId",
+            as: "enrollmentItems",
+          },
+        },
+        {
+          $lookup: {
+            from: "courses",
+            localField: "enrollmentItems.courseId",
+            foreignField: "_id",
+            as: "courseData",
+          },
+        },
+      ])
+      .exec();
+
+    if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+
+    return result;
+  }
+
+  public async updateEnrollment(
+    member: Member,
+    input: EnrollmentUpdateInput,
+  ): Promise<Enrollment> {
+    const memberId = shapeIntoMongooseObjectId(member._id),
+      enrollmentId = shapeIntoMongooseObjectId(input.enrollmentId),
+      enrollmentStatus = input.enrollmentStatus;
+
+    const result = await this.enrollmentModel
+      .findOneAndUpdate(
+        {
+          memberId: memberId,
+          _id: enrollmentId,
+        },
+        { enrollmentStatus: enrollmentStatus },
+        { new: true },
+      )
+      .exec();
+
+    if (!result) throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
+
+    if (enrollmentStatus === EnrollmentStatus.PROCESS) {
+      await this.memberService.addUserPoint(member, 1);
+    }
+
+    return result;
+  }
+}
+
+export default EnrollmentService;

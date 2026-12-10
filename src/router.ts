@@ -3,7 +3,7 @@ const router = express.Router();
 import memberController from "./controllers/member.controller";
 import uploader from "./libs/utils/uploader";
 import courseController from "./controllers/course.controller";
-import orderController from "./controllers/order.controller";
+import enrollmentController from "./controllers/enrollment.controller";
 
 /* MEMBER */
 router.get("/member/restaurant", memberController.getRestaurant)
@@ -38,12 +38,20 @@ router.get(
   courseController.getCourse,
 );
 
-/* ORDER */
-router.post("/order/create", memberController.verifyAuth, orderController.createOrder)
-router.get(
-  "/order/all",
+/* ENROLLMENT */
+router.post(
+  "/enrollment/create",
   memberController.verifyAuth,
-  orderController.getMyOrders
+  enrollmentController.createEnrollment,
 );
-router.post("/order/update", memberController.verifyAuth, orderController.updateOrder)
+router.get(
+  "/enrollment/all",
+  memberController.verifyAuth,
+  enrollmentController.getMyEnrollments,
+);
+router.post(
+  "/enrollment/update",
+  memberController.verifyAuth,
+  enrollmentController.updateEnrollment,
+);
 export default router;
