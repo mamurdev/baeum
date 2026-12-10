@@ -2,7 +2,7 @@ import express from "express";
 const router = express.Router();
 import memberController from "./controllers/member.controller";
 import uploader from "./libs/utils/uploader";
-import productController from "./controllers/product.controller";
+import courseController from "./controllers/course.controller";
 import orderController from "./controllers/order.controller";
 
 /* MEMBER */
@@ -30,9 +30,13 @@ router.post(
 router.get("/member/top-users", memberController.getTopUsers)
 
 
-/* PRODUCT */
-router.get("/product/all", productController.getProducts)
-router.get("/product/:id",memberController.retrieveAuth, productController.getProduct)
+/* COURSE */
+router.get("/course/all", courseController.getCourses);
+router.get(
+  "/course/:id",
+  memberController.retrieveAuth,
+  courseController.getCourse,
+);
 
 /* ORDER */
 router.post("/order/create", memberController.verifyAuth, orderController.createOrder)

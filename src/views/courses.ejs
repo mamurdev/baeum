@@ -1,20 +1,20 @@
 <%- include('includes/header') %>
-<link rel="stylesheet" type="text/css" href="/css/products.css" />
+<link rel="stylesheet" type="text/css" href="/css/courses.css" />
 
 <body>
-  <div class="products-container">
+  <div class="courses-container">
     <%- include('includes/navbar') %>
 
-    <main class="products-main-wrap">
+    <main class="courses-main-wrap">
       <!-- Header Controls Bar -->
       <div class="menu-header-bar">
         <div class="menu-header-left">
           <h1 class="menu-page-title">
-            <span>Menu &amp; Culinary Catalog</span>
-            <span class="menu-count-badge" id="menu-total-badge"><%= products.length %> Items</span>
+            <span>Course Catalog</span>
+            <span class="menu-count-badge" id="menu-total-badge"><%= courses.length %> Courses</span>
           </h1>
           <p class="menu-page-subtitle">
-            Manage seasonal dishes, fresh salads, traditional desserts, portion sizes, and live menu availability.
+            Manage academy courses, categories, durations, pricing, and live availability.
           </p>
         </div>
 
@@ -26,25 +26,25 @@
               type="text"
               id="menu-search"
               class="menu-search-input"
-              placeholder="Search recipes, salads, drinks..."
+              placeholder="Search courses by title..."
               autocomplete="off"
             />
           </div>
 
-          <!-- New Dish Trigger Button -->
+          <!-- New Course Trigger Button -->
           <button class="btn-accent" id="process-btn">
             <i class="fa-solid fa-plus"></i>
-            <span>Add New Product</span>
+            <span>Add New Course</span>
           </button>
         </div>
       </div>
 
-      <!-- New Dish Creation Panel / Drawer -->
+      <!-- New Course Creation Panel / Drawer -->
       <section class="dish-create-card" id="dish-create-card">
         <div class="dish-create-header">
           <div class="dish-create-title">
-            <i class="fa-solid fa-bowl-food" style="color: var(--accent-primary);"></i>
-            <span>Add New Culinary Item</span>
+            <i class="fa-solid fa-graduation-cap" style="color: var(--accent-primary);"></i>
+            <span>Add New Course</span>
           </div>
           <button type="button" class="btn-ghost" id="cancel-btn" style="padding: 0.4rem 0.85rem; font-size: 0.8rem;">
             <i class="fa-solid fa-xmark"></i>
@@ -53,121 +53,93 @@
         </div>
 
         <form
-          action="/admin/product/create"
+          action="/admin/course/create"
           method="POST"
           enctype="multipart/form-data"
-          id="create-product-form"
+          id="create-course-form"
           novalidate
         >
-          <input type="hidden" name="productStatus" value="PAUSE" />
+          <input type="hidden" name="courseStatus" value="PAUSE" />
           
           <div class="dish-create-grid">
-            <!-- Product Name -->
+            <!-- Course Name -->
             <div class="burak-form-group">
-              <label class="burak-label" for="form-product-name">
-                <span>Product Name</span>
+              <label class="burak-label" for="form-course-name">
+                <span>Course Name</span>
                 <span class="required">*</span>
               </label>
               <input
                 type="text"
-                id="form-product-name"
-                name="productName"
+                id="form-course-name"
+                name="courseName"
                 class="burak-input"
-                placeholder="e.g. Traditional Gavurdagi Salad"
+                placeholder="e.g. Full-Stack TypeScript Bootcamp"
                 required
               />
             </div>
 
-            <!-- Product Category -->
+            <!-- Course Category -->
             <div class="burak-form-group">
-              <label class="burak-label" for="form-product-collection">
-                <span>Culinary Category</span>
+              <label class="burak-label" for="form-course-category">
+                <span>Course Category</span>
                 <span class="required">*</span>
               </label>
-              <select id="form-product-collection" name="productCollection" class="burak-select product-collection">
-                <option value="DISH" selected>Dishes &amp; Mains</option>
-                <option value="SALAD">Fresh Salads</option>
-                <option value="DESERT">Traditional Desserts</option>
-                <option value="DRINK">Artisanal Drinks</option>
-                <option value="OTHER">Specials &amp; Other</option>
+              <select id="form-course-category" name="courseCategory" class="burak-select course-category">
+                <option value="MATH">MATH</option>
+                <option value="PROGRAMMING" selected>PROGRAMMING</option>
+                <option value="ENGLISH">ENGLISH</option>
+                <option value="KOREAN">KOREAN</option>
+                <option value="SCIENCE">SCIENCE</option>
+                <option value="ART">ART</option>
+                <option value="OTHER">OTHER</option>
               </select>
             </div>
 
-            <!-- Product Price -->
+            <!-- Course Price -->
             <div class="burak-form-group">
-              <label class="burak-label" for="form-product-price">
-                <span>Price ($ / ₺)</span>
+              <label class="burak-label" for="form-course-price">
+                <span>Price ($)</span>
                 <span class="required">*</span>
               </label>
               <input
                 type="number"
-                id="form-product-price"
-                name="productPrice"
+                id="form-course-price"
+                name="coursePrice"
                 class="burak-input"
-                placeholder="e.g. 14.50"
+                placeholder="e.g. 99.00"
                 step="0.01"
                 min="0"
                 required
               />
             </div>
 
-            <!-- Product Left Count -->
+            <!-- Course Duration -->
             <div class="burak-form-group">
-              <label class="burak-label" for="form-product-count">
-                <span>Daily Inventory Stock</span>
+              <label class="burak-label" for="form-course-duration">
+                <span>Course Duration</span>
                 <span class="required">*</span>
               </label>
-              <input
-                type="number"
-                id="form-product-count"
-                name="productLeftCount"
-                class="burak-input"
-                placeholder="e.g. 25"
-                min="0"
-                required
-              />
-            </div>
-
-            <!-- Dish Size (Shown for non-drink) -->
-            <div class="burak-form-group" id="product-size-group">
-              <label class="burak-label" for="form-product-size">
-                <span>Portion Size</span>
-              </label>
-              <select id="form-product-size" name="productSize" class="burak-select">
-                <option value="SMALL">Small Portion</option>
-                <option value="NORMAL" selected>Standard Serving</option>
-                <option value="LARGE">Large Feast</option>
-                <option value="SET">Platter Set</option>
-              </select>
-            </div>
-
-            <!-- Drink Volume (Shown only for DRINK) -->
-            <div class="burak-form-group" id="product-volume-group" style="display: none;">
-              <label class="burak-label" for="form-product-volume">
-                <span>Beverage Volume</span>
-              </label>
-              <select id="form-product-volume" name="productVolume" class="burak-select" disabled>
-                <option value="0.5">0.5 Liters</option>
-                <option value="1" selected>1.0 Liters</option>
-                <option value="1.2">1.2 Liters</option>
-                <option value="1.5">1.5 Liters</option>
-                <option value="2">2.0 Liters</option>
+              <select id="form-course-duration" name="courseDuration" class="burak-select">
+                <option value="ONE_MONTH" selected>ONE_MONTH</option>
+                <option value="THREE_MONTHS">THREE_MONTHS</option>
+                <option value="SIX_MONTHS">SIX_MONTHS</option>
+                <option value="ONE_YEAR">ONE_YEAR</option>
               </select>
             </div>
           </div>
 
           <!-- Description (REQUIRED in Mongoose Schema) -->
           <div class="burak-form-group">
-            <label class="burak-label" for="form-product-desc">
-              <span>Recipe Description &amp; Ingredients</span>
+            <label class="burak-label" for="form-course-description">
+              <span>Course Description &amp; Syllabus</span>
               <span class="required">*</span>
             </label>
             <textarea
-              id="form-product-desc"
-              name="productDesc"
+              id="form-course-description"
+              name="courseDescription"
               class="burak-textarea"
               rows="3"
-              placeholder="e.g. Crisp cucumbers, tomatoes, walnuts, pomegranate molasses, fresh herbs, and extra virgin olive oil."
+              placeholder="e.g. Comprehensive introduction to algorithms, data structures, and modern web development."
               required
             ></textarea>
           </div>
@@ -175,7 +147,7 @@
           <!-- Image Upload Slots -->
           <div class="image-upload-section">
             <label class="burak-label">
-              <span>Culinary Photography (Slot 1 Required)</span>
+              <span>Course Photography (Slot 1 Required)</span>
               <span class="required">*</span>
             </label>
             
@@ -191,7 +163,7 @@
                 <input
                   type="file"
                   id="file-input-1"
-                  name="productImages"
+                  name="courseImages"
                   class="image-slot-input"
                   accept="image/jpeg,image/png,image/webp,image/jpg"
                 />
@@ -208,7 +180,7 @@
                 <input
                   type="file"
                   id="file-input-2"
-                  name="productImages"
+                  name="courseImages"
                   class="image-slot-input"
                   accept="image/jpeg,image/png,image/webp,image/jpg"
                 />
@@ -225,7 +197,7 @@
                 <input
                   type="file"
                   id="file-input-3"
-                  name="productImages"
+                  name="courseImages"
                   class="image-slot-input"
                   accept="image/jpeg,image/png,image/webp,image/jpg"
                 />
@@ -242,7 +214,7 @@
                 <input
                   type="file"
                   id="file-input-4"
-                  name="productImages"
+                  name="courseImages"
                   class="image-slot-input"
                   accept="image/jpeg,image/png,image/webp,image/jpg"
                 />
@@ -259,7 +231,7 @@
                 <input
                   type="file"
                   id="file-input-5"
-                  name="productImages"
+                  name="courseImages"
                   class="image-slot-input"
                   accept="image/jpeg,image/png,image/webp,image/jpg"
                 />
@@ -272,7 +244,7 @@
             <button type="button" class="btn-ghost" id="cancel-btn-bottom">Cancel</button>
             <button type="submit" class="btn-accent" id="create-submit-btn">
               <i class="fa-solid fa-check"></i>
-              <span>Publish to Menu</span>
+              <span>Publish Course</span>
             </button>
           </div>
         </form>
@@ -282,23 +254,31 @@
       <div class="category-filter-bar">
         <button type="button" class="filter-tab active" data-category="ALL">
           <i class="fa-solid fa-border-all"></i>
-          <span>All Items</span>
+          <span>All Courses</span>
         </button>
-        <button type="button" class="filter-tab" data-category="DISH">
-          <i class="fa-solid fa-utensils"></i>
-          <span>Dishes</span>
+        <button type="button" class="filter-tab" data-category="MATH">
+          <i class="fa-solid fa-square-root-variable"></i>
+          <span>Math</span>
         </button>
-        <button type="button" class="filter-tab" data-category="SALAD">
-          <i class="fa-solid fa-leaf"></i>
-          <span>Salads</span>
+        <button type="button" class="filter-tab" data-category="PROGRAMMING">
+          <i class="fa-solid fa-code"></i>
+          <span>Programming</span>
         </button>
-        <button type="button" class="filter-tab" data-category="DESERT">
-          <i class="fa-solid fa-cake-candles"></i>
-          <span>Desserts</span>
+        <button type="button" class="filter-tab" data-category="ENGLISH">
+          <i class="fa-solid fa-book"></i>
+          <span>English</span>
         </button>
-        <button type="button" class="filter-tab" data-category="DRINK">
-          <i class="fa-solid fa-wine-glass"></i>
-          <span>Drinks</span>
+        <button type="button" class="filter-tab" data-category="KOREAN">
+          <i class="fa-solid fa-language"></i>
+          <span>Korean</span>
+        </button>
+        <button type="button" class="filter-tab" data-category="SCIENCE">
+          <i class="fa-solid fa-flask"></i>
+          <span>Science</span>
+        </button>
+        <button type="button" class="filter-tab" data-category="ART">
+          <i class="fa-solid fa-palette"></i>
+          <span>Art</span>
         </button>
         <button type="button" class="filter-tab" data-category="OTHER">
           <i class="fa-solid fa-ellipsis"></i>
@@ -306,74 +286,49 @@
         </button>
       </div>
 
-      <!-- Luxury Products Table -->
+      <!-- Courses Table -->
       <div class="burak-table-container">
         <table class="burak-table">
           <thead>
             <tr>
               <th style="width: 50px;">#</th>
-              <th>Recipe &amp; Ingredients</th>
+              <th>Course &amp; Description</th>
               <th>Category</th>
-              <th>Portion / Vol</th>
+              <th>Duration</th>
               <th>Price</th>
-              <th>Inventory</th>
-              <th style="width: 150px;">Availability</th>
+              <th style="width: 150px;">Status</th>
             </tr>
           </thead>
-          <!-- <% products.map(function(value, key) { %>
-<tbody style="background: white">
-  <td><%= key + 1 %></td>
-  <td><%= value.productName %></td>
-  <td><%= value.productCollection %></td>
-  <td>
-    <%= value.productCollection === 'DRINK' ? value.productVolume :
-    value.productSize %>
-  </td>
-  <td><%= value.productPrice %></td>
-  <td><%= value.productLeftCount %></td>
-  <td>
-    <select
-      class="spec-select new-product-status"
-      id="<%= value._id %>"
-    >
-      <option value="PAUSE" <%= value.productStatus === 'PAUSE' ? 'selected': '' %>>PAUSE</option>
-      <option value="PROCESS" <%= value.productStatus === 'PROCESS' ? 'selected': '' %>>PROCESS</option>
-      <option value="DELETE" <%= value.productStatus === 'DELETE' ? 'selected': '' %>>DELETE</option>
-    </select>
-  </td>
-</tbody>
-<% }) %>
--->
-          <tbody id="products-table-body">
-            <% if (products && products.length > 0) { %>
-              <% products.forEach(function(value, index) { %>
+          <tbody id="courses-table-body">
+            <% if (courses && courses.length > 0) { %>
+              <% courses.forEach(function(value, index) { %>
                 <tr
-                  class="product-table-row"
-                  data-category="<%= value.productCollection %>"
-                  data-name="<%= value.productName %>"
+                  class="course-table-row"
+                  data-category="<%= value.courseCategory %>"
+                  data-name="<%= value.courseName %>"
                 >
                   <td style="color: var(--text-faint); font-weight: 700;"><%= index + 1 %></td>
                   <td>
                     <div class="dish-name-cell">
                       <div class="dish-thumb-box">
-                        <% if (value.productImages && value.productImages.length > 0) { %>
+                        <% if (value.courseImages && value.courseImages.length > 0) { %>
                           <img
-                            src="/<%= value.productImages[0] %>"
-                            alt="<%= value.productName %>"
+                            src="/<%= value.courseImages[0] %>"
+                            alt="<%= value.courseName %>"
                             class="dish-thumb-img"
                             style="width: 56px; height: 56px; min-width: 56px; min-height: 56px; max-width: 56px; max-height: 56px; object-fit: cover; display: block;"
                             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
                           />
-                          <i class="fa-solid fa-utensils dish-thumb-placeholder" style="display: none;"></i>
+                          <i class="fa-solid fa-graduation-cap dish-thumb-placeholder" style="display: none;"></i>
                         <% } else { %>
-                          <i class="fa-solid fa-utensils dish-thumb-placeholder"></i>
+                          <i class="fa-solid fa-graduation-cap dish-thumb-placeholder"></i>
                         <% } %>
                       </div>
                       <div class="dish-info">
-                        <span class="dish-title"><%= value.productName %></span>
-                        <% if (value.productDesc) { %>
-                          <span class="dish-desc-snippet" title="<%= value.productDesc %>">
-                            <%= value.productDesc %>
+                        <span class="dish-title"><%= value.courseName %></span>
+                        <% if (value.courseDescription) { %>
+                          <span class="dish-desc-snippet" title="<%= value.courseDescription %>">
+                            <%= value.courseDescription %>
                           </span>
                         <% } %>
                       </div>
@@ -381,47 +336,42 @@
                   </td>
                   <td>
                     <span class="category-chip">
-                      <% if (value.productCollection === 'DISH') { %>
-                        <i class="fa-solid fa-utensils" style="color: #C84B31;"></i>
-                      <% } else if (value.productCollection === 'SALAD') { %>
-                        <i class="fa-solid fa-leaf" style="color: #15803D;"></i>
-                      <% } else if (value.productCollection === 'DESERT' || value.productCollection === 'DESSERT') { %>
-                        <i class="fa-solid fa-cake-candles" style="color: #D97706;"></i>
-                      <% } else if (value.productCollection === 'DRINK') { %>
-                        <i class="fa-solid fa-wine-glass" style="color: #0284C7;"></i>
+                      <% if (value.courseCategory === 'MATH') { %>
+                        <i class="fa-solid fa-square-root-variable" style="color: #C84B31;"></i>
+                      <% } else if (value.courseCategory === 'PROGRAMMING') { %>
+                        <i class="fa-solid fa-code" style="color: #0284C7;"></i>
+                      <% } else if (value.courseCategory === 'ENGLISH') { %>
+                        <i class="fa-solid fa-book" style="color: #15803D;"></i>
+                      <% } else if (value.courseCategory === 'KOREAN') { %>
+                        <i class="fa-solid fa-language" style="color: #7C3AED;"></i>
+                      <% } else if (value.courseCategory === 'SCIENCE') { %>
+                        <i class="fa-solid fa-flask" style="color: #0D9488;"></i>
+                      <% } else if (value.courseCategory === 'ART') { %>
+                        <i class="fa-solid fa-palette" style="color: #D97706;"></i>
                       <% } else { %>
                         <i class="fa-solid fa-tag"></i>
                       <% } %>
-                      <span><%= value.productCollection %></span>
+                      <span><%= value.courseCategory %></span>
                     </span>
                   </td>
                   <td>
                     <span style="font-weight: 700; color: var(--text-secondary);">
-                      <%= value.productCollection === 'DRINK' ? (value.productVolume + ' L') : value.productSize %>
+                      <%= value.courseDuration %>
                     </span>
                   </td>
                   <td>
-                    <span class="dish-price">$<%= Number(value.productPrice).toFixed(2) %></span>
-                  </td>
-                  <td>
-                    <% if (value.productLeftCount <= 0) { %>
-                      <span class="stock-tag stock-out">Out of Stock</span>
-                    <% } else if (value.productLeftCount <= 5) { %>
-                      <span class="stock-tag stock-low"><%= value.productLeftCount %> left</span>
-                    <% } else { %>
-                      <span class="stock-tag stock-in"><%= value.productLeftCount %> in stock</span>
-                    <% } %>
+                    <span class="dish-price">$<%= Number(value.coursePrice).toFixed(2) %></span>
                   </td>
                   <td>
                     <select
-                      class="status-pill-select new-product-status status-<%= value.productStatus %>"
+                      class="status-pill-select new-course-status status-<%= value.courseStatus %>"
                       id="<%= value._id %>"
                       data-id="<%= value._id %>"
-                      data-prev-status="<%= value.productStatus %>"
+                      data-prev-status="<%= value.courseStatus %>"
                     >
-                      <option value="PROCESS" <%= value.productStatus === 'PROCESS' ? 'selected' : '' %>>PROCESS</option>
-                      <option value="PAUSE" <%= value.productStatus === 'PAUSE' ? 'selected' : '' %>>PAUSE</option>
-                      <option value="DELETE" <%= value.productStatus === 'DELETE' ? 'selected' : '' %>>DELETE</option>
+                      <option value="PROCESS" <%= value.courseStatus === 'PROCESS' ? 'selected' : '' %>>PROCESS</option>
+                      <option value="PAUSE" <%= value.courseStatus === 'PAUSE' ? 'selected' : '' %>>PAUSE</option>
+                      <option value="DELETE" <%= value.courseStatus === 'DELETE' ? 'selected' : '' %>>DELETE</option>
                     </select>
                   </td>
                 </tr>
@@ -429,14 +379,14 @@
             <% } %>
 
             <!-- Empty row when filter returns no matches -->
-            <tr id="users-empty-row" <% if (locals.users && locals.users.length > 0) { %>style="display: none;"<% } %>>
-              <td colspan="7">
+            <tr id="courses-empty-row" <% if (courses && courses.length > 0) { %>style="display: none;"<% } %>>
+              <td colspan="6">
                 <div class="table-empty-state">
                   <div class="table-empty-icon">
                     <i class="fa-solid fa-magnifying-glass"></i>
                   </div>
                   <div style="font-weight: 700; font-size: 1.15rem; color: var(--text-primary); margin-bottom: 0.5rem;">
-                    No Menu Items Found
+                    No Courses Found
                   </div>
                   <div>Select a different category tab or clear your search term.</div>
                 </div>
@@ -448,6 +398,6 @@
     </main>
   </div>
 
-  <script type="text/javascript" src="/js/products.js"></script>
+  <script type="text/javascript" src="/js/courses.js"></script>
 
 <%- include('includes/footer') %>

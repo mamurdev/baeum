@@ -51,7 +51,7 @@ restaurantController.processLogin = async (
     // TODO: Session Authentication
     req.session.member = result;
     req.session.save(function () {
-      res.redirect("/admin/product/all");
+      res.redirect("/admin/course/all");
     });
   } catch (err) {
     const message =
@@ -80,7 +80,7 @@ restaurantController.processSignup = async (
     // TODO: Session Authentication
     req.session.member = result;
     req.session.save(function () {
-      res.redirect("/admin/product/all");
+      res.redirect("/admin/course/all");
     });
   } catch (err) {
     const message =

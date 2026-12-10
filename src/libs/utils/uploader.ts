@@ -23,9 +23,9 @@ const makeUploader = (address: string) => {
 
 export default makeUploader;
 
-/* const product_storage = multer.diskStorage({
+/* const course_storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, "./uploads/products");
+    cb(null, "./uploads/courses");
   },
   filename: function (req, file, cb) {
     console.log(file);
@@ -35,4 +35,4 @@ export default makeUploader;
   },
 });
 
-export const uploadProductImage = multer({ storage: product_storage }); */
+export const uploadCourseImage = multer({ storage: course_storage }); */

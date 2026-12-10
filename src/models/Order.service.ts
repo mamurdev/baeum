@@ -90,7 +90,7 @@ class OrderService {
         },
         {
           $lookup: {
-            from: "products",
+            from: "courses",
             localField: "orderItems.productId",
             foreignField: "_id",
             as: "productData",

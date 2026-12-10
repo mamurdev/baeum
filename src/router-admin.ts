@@ -1,7 +1,7 @@
 import express from "express";
 const routerAdmin = express.Router();
 import restaurantController from "./controllers/restaurant.controller";
-import productController from "./controllers/product.controller";
+import courseController from "./controllers/course.controller";
 import makeUploader from "./libs/utils/uploader";
 
 /** Restaurant */
@@ -23,22 +23,22 @@ routerAdmin.get("/logout", restaurantController.logout);
     
 routerAdmin.get("/check-me", restaurantController.checkAuthSession);
 
-/** Product */
+/** Course */
 routerAdmin.get(
-  "/product/all",
+  "/course/all",
   restaurantController.verifyRestaurant,
-  productController.getAllProducts,
+  courseController.getAllCourses,
 );
 routerAdmin.post(
-  "/product/create",
+  "/course/create",
   restaurantController.verifyRestaurant,
-  makeUploader("products").array("productImages", 5),
-  productController.createNewProduct,
+  makeUploader("courses").array("courseImages", 5),
+  courseController.createNewCourse,
 );
 routerAdmin.post(
-  "/product/:id",
+  "/course/:id",
   restaurantController.verifyRestaurant,
-  productController.updateChosenProduct,
+  courseController.updateChosenCourse,
 ); 
 
 /** User */

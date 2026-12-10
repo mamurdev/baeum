@@ -1,43 +1,48 @@
 import { shapeIntoMongooseObjectId } from "../libs/config";
-import { ProductStatus } from "../libs/enums/product.enum";
+import { CourseStatus } from "../libs/enums/course.enum";
 import Errors, { HttpCode, Message } from "../libs/errors";
 import { T } from "../libs/types/common";
 import {
-  Product,
-  ProductInput,
-  ProductInquiry,
-  ProductUpdateInput,
-} from "../libs/types/product";
-import ProductModel from "../schema/Product.model";
+  Course,
+  CourseInput,
+  CourseInquiry,
+  CourseUpdateInput,
+} from "../libs/types/course";
+import CourseModel from "../schema/Course.model";
 import { ObjectId } from "mongoose";
 import ViewService from "./View.service";
 import { ViewInput } from "../libs/types/view";
 import { ViewGroup } from "../libs/enums/view.enum";
 
-class ProductService {
-  private readonly productModel;
+class CourseService {
+  private readonly courseModel;
   public viewService;
 
   constructor() {
-    this.productModel = ProductModel;
+    this.courseModel = CourseModel;
     this.viewService = new ViewService();
   }
 
   // SPA
-  public async getProducts(inquiry: ProductInquiry): Promise<Product[]> {
-    const match: T = { productStatus: ProductStatus.PROCESS };
+  public async getCourses(inquiry: CourseInquiry): Promise<Course[]> {
+    const match: T = { courseStatus: CourseStatus.PROCESS };
 
-    if (inquiry.productCollection)
-      match.productCollection = inquiry.productCollection;
+    if (inquiry.courseCategory)
+      match.courseCategory = inquiry.courseCategory;
     if (inquiry.search)
-      match.productName = { $regex: new RegExp(inquiry.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i")};
+      match.courseName = {
+        $regex: new RegExp(
+          inquiry.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+          "i",
+        ),
+      };
 
     const sort: T =
-      inquiry.order === "productPrice"
+      inquiry.order === "coursePrice"
         ? { [inquiry.order]: 1 }
         : { [inquiry.order]: -1 };
 
-    const result = await this.productModel
+    const result = await this.courseModel
       .aggregate([
         { $match: match },
         { $sort: sort },
@@ -50,16 +55,16 @@ class ProductService {
     return result;
   }
 
-  public async getProduct(
+  public async getCourse(
     memberId: ObjectId | null,
     id: string,
-  ): Promise<Product> {
-    const productId = shapeIntoMongooseObjectId(id);
+  ): Promise<Course> {
+    const courseId = shapeIntoMongooseObjectId(id);
 
-    let result = await this.productModel
+    let result = await this.courseModel
       .findOne({
-        _id: productId,
-        productStatus: ProductStatus.PROCESS,
+        _id: courseId,
+        courseStatus: CourseStatus.PROCESS,
       })
       .exec();
     if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
@@ -68,7 +73,7 @@ class ProductService {
       // Check Existence
       const input: ViewInput = {
         memberId: memberId,
-        viewRefId: productId,
+        viewRefId: courseId,
         viewGroup: ViewGroup.PRODUCT,
       };
       const existView = await this.viewService.checkViewExistence(input);
@@ -79,10 +84,10 @@ class ProductService {
         await this.viewService.insertMemberView(input);
 
         // Increase Counts
-        result = await this.productModel
+        result = await this.courseModel
           .findByIdAndUpdate(
-            productId,
-            { $inc: { productViews: +1 } },
+            courseId,
+            { $inc: { courseViews: +1 } },
             { new: true },
           )
           .exec();
@@ -93,28 +98,28 @@ class ProductService {
   }
 
   // SSR
-  public async getAllProducts(): Promise<Product[]> {
-    const result = await this.productModel.find().exec();
+  public async getAllCourses(): Promise<Course[]> {
+    const result = await this.courseModel.find().exec();
 
     if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
     return result;
   }
 
-  public async createNewProduct(input: ProductInput): Promise<Product> {
+  public async createNewCourse(input: CourseInput): Promise<Course> {
     try {
-      return await this.productModel.create(input);
+      return await this.courseModel.create(input);
     } catch (err) {
-      console.error("Error, model:createNewProduct:", err);
+      console.error("Error, model:createNewCourse:", err);
       throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
     }
   }
 
-  public async updateChosenProduct(
+  public async updateChosenCourse(
     id: string,
-    input: ProductUpdateInput,
-  ): Promise<Product> {
+    input: CourseUpdateInput,
+  ): Promise<Course> {
     id = shapeIntoMongooseObjectId(id);
-    const result = await this.productModel.findOneAndUpdate(
+    const result = await this.courseModel.findOneAndUpdate(
       { _id: id },
       input,
       { new: true },
@@ -124,4 +129,4 @@ class ProductService {
   }
 }
 
-export default ProductService;
+export default CourseService;

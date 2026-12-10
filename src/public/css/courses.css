@@ -1,15 +1,15 @@
 /* ==========================================================================
-   BURAK PRODUCTS / MENU MANAGEMENT (LUMINOUS MEDITERRANEAN)
-   Fresh Tables, Appetizing Chips, Responsive Image Upload Grid
+   BAEUM COURSES / CATALOG MANAGEMENT
+   Fresh Tables, Category Chips, Responsive Image Upload Grid
    ========================================================================== */
 
-.products-container {
+.courses-container {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
-.products-main-wrap {
+.courses-main-wrap {
   max-width: 1360px;
   width: 100%;
   margin: 0 auto;
@@ -139,7 +139,7 @@
   box-shadow: 0 2px 8px rgba(200, 75, 49, 0.25);
 }
 
-/* Products Table Styling */
+/* Courses Table Styling */
 .dish-thumb-box {
   width: 56px;
   height: 56px;
