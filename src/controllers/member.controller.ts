@@ -11,6 +11,7 @@ import {
 import Errors, { HttpCode, Message } from "../libs/errors";
 import AuthService from "../models/Auth.service";
 import { AUTH_TIMER } from "../libs/config";
+import { MemberStatus, MemberType } from "../libs/enums/member.enum";
 
 const memberService = new MemberService();
 const authService = new AuthService();
@@ -35,7 +36,12 @@ memberController.signup = async (req: Request, res: Response) => {
     console.log("signup");
     console.log("body: ", req.body);
 
-    const input: MemberInput = req.body,
+    const input: MemberInput = {
+        ...req.body,
+        memberType: MemberType.USER,
+        memberStatus: MemberStatus.ACTIVE,
+        memberPoints: 0,
+      },
       result: Member = await memberService.signup(input),
       token = await authService.createToken(result);
 
@@ -102,7 +108,13 @@ memberController.getMemberDetail = async (
 memberController.updateMember = async (req: ExtendedRequest, res: Response) => {
   try {
     console.log("updateMember");
-    const input: MemberUpdateInput = req.body;
+    const { memberNick, memberPhone, memberAddress, memberDesc } = req.body;
+    const input = {
+      memberNick,
+      memberPhone,
+      memberAddress,
+      memberDesc,
+    } as MemberUpdateInput;
     if (req.file) input.memberImage = req.file.path.replace(/\\/, "/");
     const result = await memberService.updateMember(req.member, input);
 
