@@ -158,6 +158,8 @@
                 <th style="width: 50px;">#</th>
                 <th>Student / Member Profile</th>
                 <th>Contact Telephone</th>
+                <th class="num">Points</th>
+                <th>Joined</th>
                 <th style="width: 170px;">Account Status</th>
               </tr>
             </thead>
@@ -207,6 +209,8 @@
                         <i class="fa-regular fa-copy text-muted ml-1" style="font-size: 0.75rem;"></i>
                       </button>
                     </td>
+                    <td class="num"><%= value.memberPoints || 0 %></td>
+                    <td><%= new Date(value.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %></td>
                     <td>
                       <select
                         class="status-pill-select member-status status-<%= value.memberStatus %>"
@@ -225,7 +229,7 @@
 
               <!-- Empty Filter Match -->
               <tr id="users-empty-row" <% if (locals.users && locals.users.length > 0) { %>style="display: none;"<% } %>>
-                <td colspan="4">
+                <td colspan="6">
                   <div class="table-empty-state">
                     <div class="table-empty-icon">
                       <i class="fa-solid fa-user-slash"></i>

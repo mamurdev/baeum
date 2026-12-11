@@ -240,6 +240,38 @@ class EnrollmentService {
     return Object.fromEntries(groups.map((g) => [g._id, g.count]));
   }
 
+  // Course id -> number of students with an active or completed enrollment
+  public async countStudentsByCourse(): Promise<Record<string, number>> {
+    const groups = await this.enrollmentItemModel
+      .aggregate([
+        {
+          $lookup: {
+            from: "enrollments",
+            localField: "enrollmentId",
+            foreignField: "_id",
+            as: "enrollment",
+          },
+        },
+        { $unwind: "$enrollment" },
+        {
+          $match: {
+            "enrollment.enrollmentStatus": {
+              $in: [EnrollmentStatus.PROCESS, EnrollmentStatus.FINISH],
+            },
+          },
+        },
+        // One row per student per course, so nobody is counted twice
+        {
+          $group: {
+            _id: { courseId: "$courseId", memberId: "$enrollment.memberId" },
+          },
+        },
+        { $group: { _id: "$_id.courseId", count: { $sum: 1 } } },
+      ])
+      .exec();
+    return Object.fromEntries(groups.map((g) => [String(g._id), g.count]));
+  }
+
   public async updateEnrollmentByAdmin(
     id: string,
     status: EnrollmentStatus,

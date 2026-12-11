@@ -2,19 +2,15 @@
 <link rel="stylesheet" type="text/css" href="/css/login.css" />
 
 <body>
-  <div class="auth-layout">
-  <%- include('includes/auth-aside') %>
   <main class="auth-page-container">
     <div class="auth-card">
       <div class="auth-header">
-        <div class="auth-brand-emblem">
-          <i class="fa-solid fa-graduation-cap"></i>
-        </div>
-        <h1 class="auth-title">Baeum Academy</h1>
+        <img src="/img/logo.svg" alt="Baeum Academy" class="auth-logo" />
+        <h1 class="auth-title">Welcome back</h1>
         <p class="auth-subtitle">Sign in to your academy administration console</p>
       </div>
 
-      <form action="/admin/login" method="POST" id="login-form">
+      <form action="/admin/login" method="POST" id="login-form" novalidate>
         <!-- Academy Nickname / Username -->
         <div class="baeum-form-group">
           <label class="baeum-label">
@@ -61,6 +57,8 @@
           </div>
         </div>
 
+        <p class="form-error" id="form-error" role="alert"><%= locals.error || '' %></p>
+
         <!-- Submit Button -->
         <button type="submit" class="btn-accent auth-submit-btn">
           <i class="fa-solid fa-arrow-right-to-bracket"></i>
@@ -83,8 +81,8 @@
       </form>
     </div>
   </main>
-  </div>
 
+  <script type="text/javascript" src="/js/login.js"></script>
   <script>
     function togglePasswordVisibility(inputId, btn) {
       const input = document.getElementById(inputId);

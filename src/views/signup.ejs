@@ -3,14 +3,10 @@
 <link rel="stylesheet" type="text/css" href="/css/signup.css" />
 
 <body>
-  <div class="auth-layout">
-  <%- include('includes/auth-aside') %>
   <main class="auth-page-container">
     <div class="auth-card signup-card-wide">
       <div class="auth-header">
-        <div class="auth-brand-emblem">
-          <i class="fa-solid fa-graduation-cap"></i>
-        </div>
+        <img src="/img/logo.svg" alt="Baeum Academy" class="auth-logo" />
         <h1 class="auth-title">Register Academy</h1>
         <p class="auth-subtitle">Set up your academy management profile</p>
       </div>
@@ -20,6 +16,7 @@
         method="POST"
         enctype="multipart/form-data"
         id="signup-form"
+        novalidate
       >
         <input type="hidden" name="memberType" value="ADMIN" />
 
@@ -149,6 +146,8 @@
           </div>
         </div>
 
+        <p class="form-error" id="form-error" role="alert"><%= locals.error || '' %></p>
+
         <!-- Submit Button -->
         <button type="submit" class="btn-accent auth-submit-btn">
           <i class="fa-solid fa-user-plus"></i>
@@ -171,7 +170,6 @@
       </form>
     </div>
   </main>
-  </div>
 
   <script type="text/javascript" src="/js/signup.js"></script>
   <script>

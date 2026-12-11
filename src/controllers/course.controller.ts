@@ -1,3 +1,4 @@
+import EnrollmentService from "../models/Enrollment.service";
 import { Request, Response } from "express";
 import Errors, { HttpCode, Message } from "../libs/errors";
 import { T } from "../libs/types/common";
@@ -7,6 +8,7 @@ import { AdminRequest, ExtendedRequest } from "../libs/types/member";
 import { CourseCategory } from "../libs/enums/course.enum";
 
 const courseService = new CourseService();
+const enrollmentService = new EnrollmentService();
 const courseController: T = {};
 
 // SPA
@@ -55,8 +57,9 @@ courseController.getAllCourses = async (req: Request, res: Response) => {
   try {
     console.log("getAllCourses");
     const data = await courseService.getAllCourses();
+    const enrolled = await enrollmentService.countStudentsByCourse();
 
-    res.render("courses", { courses: data });
+    res.render("courses", { courses: data, enrolled });
   } catch (err) {
     console.log("Error, getAllCourses:", err);
     if (err instanceof Errors) res.status(err.code).json(err);

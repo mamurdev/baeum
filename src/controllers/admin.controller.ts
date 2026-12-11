@@ -69,9 +69,9 @@ adminController.processLogin = async (
   } catch (err) {
     const message =
       err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG;
-    res.send(
-      `<script> alert("${message}"); window.location.replace('/admin/login') </script>`,
-    );
+    const code =
+      err instanceof Errors ? err.code : HttpCode.INTERNAL_SERVER_ERROR;
+    res.status(code).render("login", { error: message });
     console.log("Error, processLogin:", err);
   }
 };
@@ -98,9 +98,9 @@ adminController.processSignup = async (
   } catch (err) {
     const message =
       err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG;
-    res.send(
-      `<script> alert("${message}"); window.location.replace('/admin/signup') </script>`,
-    );
+    const code =
+      err instanceof Errors ? err.code : HttpCode.INTERNAL_SERVER_ERROR;
+    res.status(code).render("signup", { error: message });
     console.log("Error, processSignup:", err);
 
   }

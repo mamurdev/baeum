@@ -8,6 +8,6 @@ export interface DashboardData {
   studentCounts: StatusCounts;
   enrollmentCounts: StatusCounts;
   revenue: number;
-  topCourses: Course[];
+  topCourses: (Course & { enrolledCount: number })[];
   recentEnrollments: AdminEnrollment[];
 }

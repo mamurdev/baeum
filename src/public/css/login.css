@@ -1,56 +1,15 @@
 /* ==========================================================================
    BAEUM ACADEMY AUTHENTICATION (LOGIN & SIGNUP)
+   Centered card on a navy to teal gradient
    ========================================================================== */
 
-.auth-layout {
-  display: grid;
-  grid-template-columns: minmax(320px, 5fr) 7fr;
-  min-height: 100vh;
-}
-
-.auth-aside {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 3rem;
-  background: linear-gradient(160deg, var(--primary), var(--primary-dark));
-  color: var(--on-dark);
-}
-
-.auth-aside::after {
-  content: "배움";
-  position: absolute;
-  right: -1rem;
-  bottom: -2rem;
-  font-size: 10rem;
-  font-weight: 800;
-  line-height: 1;
-  color: var(--on-dark-tint);
-  pointer-events: none;
-}
-
-.auth-aside-brand {
-  color: var(--highlight);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  margin-bottom: 1rem;
-}
-
-.auth-aside h2 { color: var(--on-dark); font-size: 2.25rem; line-height: 1.2; margin-bottom: 1.5rem; }
-
-.auth-aside ul { list-style: none; padding: 0; margin: 0; color: var(--on-dark-muted); }
-.auth-aside li { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.85rem; }
-.auth-aside li i { width: 20px; color: var(--highlight); }
-
 .auth-page-container {
+  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 2.5rem 1.25rem;
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 50%, var(--accent) 100%);
 }
 
 .auth-card {
@@ -60,27 +19,27 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-lg);
 }
 .auth-card.signup-card-wide { max-width: 620px; }
 
-.auth-header { margin-bottom: 1.75rem; }
-
-.auth-brand-emblem {
-  width: 48px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 1rem;
-  border-radius: var(--radius);
-  background: var(--primary);
-  color: var(--highlight);
-  font-size: 1.25rem;
-}
+.auth-header { margin-bottom: 1.75rem; text-align: center; }
+.auth-logo { width: 160px; height: 48px; margin-bottom: 1rem; }
 
 .auth-title { font-size: 1.7rem; margin-bottom: 0.25rem; }
 .auth-subtitle { color: var(--text-muted); font-size: 0.925rem; margin: 0; }
+
+.form-error {
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.form-error:empty { display: none; }
 
 .auth-input-wrapper { position: relative; display: flex; align-items: center; }
 .auth-input-wrapper i.input-icon { position: absolute; left: 0.9rem; color: var(--text-muted); }
@@ -145,11 +104,6 @@
 }
 .avatar-choose-btn:hover { background: var(--primary-soft); }
 .avatar-meta:focus-within .avatar-choose-btn { outline: 3px solid var(--accent); outline-offset: 2px; }
-
-@media (max-width: 900px) {
-  .auth-layout { grid-template-columns: 1fr; }
-  .auth-aside { display: none; }
-}
 
 @media (max-width: 600px) {
   .auth-card { padding: 1.5rem; }

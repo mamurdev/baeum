@@ -6,6 +6,7 @@ import { MemberType } from "../libs/enums/member.enum";
 import { EnrollmentStatus } from "../libs/enums/enrollment.enum";
 import { CourseStatus } from "../libs/enums/course.enum";
 import { DashboardData, StatusCounts } from "../libs/types/dashboard";
+import { Course } from "../libs/types/course";
 
 class DashboardService {
   private readonly courseModel;
@@ -21,7 +22,7 @@ class DashboardService {
   }
 
   public async getDashboardData(): Promise<DashboardData> {
-    const [courses, students, enrollments, revenue, topCourses, recent] =
+    const [courses, students, enrollments, revenue, activeCourses, enrolled, recent] =
       await Promise.all([
         this.courseModel
           .aggregate([{ $group: { _id: "$courseStatus", count: { $sum: 1 } } }])
@@ -47,19 +48,26 @@ class DashboardService {
           .exec(),
         this.courseModel
           .find({ courseStatus: { $ne: CourseStatus.DELETE } })
-          .sort({ courseViews: -1 })
-          .limit(5)
           .lean()
           .exec(),
+        this.enrollmentService.countStudentsByCourse(),
         this.enrollmentService.getAllEnrollments(1, 5),
       ]);
+
+    const topCourses = (activeCourses as unknown as Course[])
+      .map((course) => ({
+        ...course,
+        enrolledCount: enrolled[String(course._id)] ?? 0,
+      }))
+      .sort((a, b) => b.enrolledCount - a.enrolledCount)
+      .slice(0, 5);
 
     return {
       courseCounts: this.toCounts(courses),
       studentCounts: this.toCounts(students),
       enrollmentCounts: enrollments,
       revenue: revenue[0]?.total ?? 0,
-      topCourses: topCourses as unknown as DashboardData["topCourses"],
+      topCourses,
       recentEnrollments: recent,
     };
   }

@@ -1,44 +1,180 @@
 /**
  * BAEUM COURSES / CATALOG MANAGEMENT INTERACTIVITY
- * Instant previews, robust form validation, async status updates, live filtering
+ * Filtering, create/edit panel, image previews and inline status changes
  */
 
 $(function () {
-  console.log("Baeum Courses Controller Initialized");
+  const panel = document.getElementById("course-panel");
+  const form = document.getElementById("course-form");
+  const error = $("#course-form-error");
+  let editingId = null;
 
-  // Create Course Form Drawer Toggle
-  const createDrawer = $("#dish-create-card");
-  const openBtn = $("#process-btn");
-  const cancelBtn = $("#cancel-btn");
-  const cancelBtnBottom = $("#cancel-btn-bottom");
+  // Open the panel empty (create) or filled from a table row (edit)
+  function openPanel(row) {
+    form.reset();
+    error.text("");
+    $(".image-slot-preview").hide().attr("src", "");
+    editingId = row ? row.attr("data-id") : null;
 
-  openBtn.on("click", function () {
-    createDrawer.slideDown(350, function () {
-      $("html, body").animate(
-        { scrollTop: createDrawer.offset().top - 80 },
-        400,
-      );
-      $("#form-course-name").focus();
-    });
-    openBtn.fadeOut(200);
-  });
+    $("#course-panel-title").text(row ? "Edit course" : "New course");
+    $("#course-submit-btn").text(row ? "Save changes" : "Create course");
+    // Images can only be uploaded when a course is created
+    $("#course-images").toggle(!row);
 
-  function closeDrawer() {
-    createDrawer.slideUp(250);
-    openBtn.fadeIn(200);
+    if (row) {
+      $("#form-course-name").val(row.attr("data-name"));
+      $("#form-course-category").val(row.attr("data-category"));
+      $("#form-course-duration").val(row.attr("data-duration"));
+      $("#form-course-price").val(row.attr("data-price"));
+      $("#form-course-description").val(row.attr("data-description"));
+    } else {
+      $("#form-course-category").val("PROGRAMMING");
+    }
+
+    panel.showModal();
+    $("#form-course-name").trigger("focus");
   }
 
-  cancelBtn.on("click", closeDrawer);
-  cancelBtnBottom.on("click", closeDrawer);
+  $("#new-course-btn").on("click", () => openPanel(null));
+  $(".course-table-row .course-edit-btn").on("click", function () {
+    openPanel($(this).closest("tr"));
+  });
+  $(".panel-close").on("click", () => panel.close());
 
-  // Auto-open drawer if requested in query param
-  const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get("openCreate") === "true") {
-    openBtn.trigger("click");
+  // Image previews
+  $(".image-slot-input").on("change", function () {
+    const preview = $(this).siblings(".image-slot-preview");
+    const file = this.files[0];
+    if (!file) return preview.hide();
+
+    const validTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+    if (!validTypes.includes(file.type)) {
+      this.value = "";
+      preview.hide();
+      error.text("Please upload only JPG, PNG, or WEBP images.");
+      return;
+    }
+
+    error.text("");
+    preview.attr("src", URL.createObjectURL(file)).show();
+  });
+
+  function validate(data) {
+    if (!data.courseName) return "Please give the course a name.";
+    if (data.coursePrice === "" || Number(data.coursePrice) < 0)
+      return "Please enter a valid price.";
+    if (!data.courseDescription) return "Please describe the course.";
+    if (!editingId && !$(".image-slot-input")[0].files.length)
+      return "Please upload a cover image.";
+    return "";
+  }
+
+  $(form).on("submit", async function (e) {
+    const data = {
+      courseName: $("#form-course-name").val().trim(),
+      courseCategory: $("#form-course-category").val(),
+      courseDuration: $("#form-course-duration").val(),
+      coursePrice: $("#form-course-price").val().trim(),
+      courseDescription: $("#form-course-description").val().trim(),
+    };
+
+    const message = validate(data);
+    if (message) {
+      e.preventDefault();
+      error.text(message);
+      return;
+    }
+
+    // New courses are submitted as a normal form so the images are uploaded
+    if (!editingId) return;
+
+    e.preventDefault();
+    try {
+      await saveCourse(editingId, data);
+      window.location.assign("/admin/course/all?updated=true");
+    } catch (err) {
+      console.error("Course update error:", err);
+      error.text(
+        "Could not save. Check that the course name is not already used.",
+      );
+    }
+  });
+
+  async function saveCourse(id, data) {
+    const response = await axios.post(`/admin/course/${id}`, data);
+    if (!response.data || !response.data.data)
+      throw new Error("Update response invalid");
+  }
+
+  // Inline status change
+  $(".course-status").on("change", async function () {
+    const select = $(this);
+    const row = select.closest("tr");
+    const prevStatus = row.attr("data-status");
+    const newStatus = select.val();
+
+    function paint(status) {
+      select
+        .val(status)
+        .removeClass("status-PROCESS status-PAUSE status-DELETE")
+        .addClass(`status-${status}`);
+      row.attr("data-status", status);
+    }
+
+    paint(newStatus);
+    try {
+      await saveCourse(select.data("id"), { courseStatus: newStatus });
+      window.showToast(
+        "Course Status Updated",
+        `Course status is now ${newStatus}.`,
+        "success",
+      );
+      applyFilters();
+    } catch (err) {
+      console.error("Status update error:", err);
+      paint(prevStatus);
+      window.showToast(
+        "Update Failed",
+        "Could not update course status. Please try again.",
+        "error",
+      );
+    }
+  });
+
+  // Client-side filtering
+  function applyFilters() {
+    const status = $("#filter-status").val();
+    const category = $("#filter-category").val();
+    const query = $("#filter-search").val().trim().toLowerCase();
+    let visible = 0;
+
+    $(".course-table-row").each(function () {
+      const row = $(this);
+      const match =
+        (status === "ALL" || row.attr("data-status") === status) &&
+        (category === "ALL" || row.attr("data-category") === category) &&
+        row.attr("data-name").toLowerCase().includes(query);
+      row.toggle(match);
+      if (match) visible++;
+    });
+
+    $("#courses-empty-row").toggle(visible === 0);
+  }
+
+  $("#filter-status, #filter-category").on("change", applyFilters);
+  $("#filter-search").on("input", applyFilters);
+
+  // Messages and actions requested through the URL
+  const url = new URL(window.location);
+  const created = url.searchParams.get("created");
+
+  if (url.searchParams.get("openCreate") === "true") openPanel(null);
+
+  if (url.searchParams.get("updated") === "true") {
+    window.showToast("Course Saved", "Your changes were saved.", "success");
   }
 
   // Popup after a course creation attempt
-  const created = urlParams.get("created");
   if (created === "true" || created === "false") {
     const success = created === "true";
     const popup = document.getElementById("course-popup");
@@ -57,211 +193,11 @@ $(function () {
         : "Something went wrong. Check that the course name is not already used, then try again.",
     );
     popup.showModal();
-
-    // Drop the flag so a refresh does not show the popup again
-    const url = new URL(window.location);
-    url.searchParams.delete("created");
-    window.history.replaceState({}, "", url);
   }
 
-  // Real-time Course Status Asynchronous Update
-  $(".new-course-status").on("change", async function () {
-    const select = $(this);
-    const id = select.data("id") || this.id;
-    const newStatus = select.val();
-    const prevStatus = select.data("prev-status") || newStatus;
-
-    // Update visual status styling classes
-    select.removeClass("status-PROCESS status-PAUSE status-DELETE");
-    select.addClass(`status-${newStatus}`);
-
-    try {
-      const response = await axios.post(`/admin/course/${id}`, {
-        courseStatus: newStatus,
-      });
-
-      if (response.data && response.data.data) {
-        select.data("prev-status", newStatus);
-        select.blur();
-        window.showToast(
-          "Course Status Updated",
-          `Course status is now ${newStatus}.`,
-          "success",
-        );
-      } else {
-        throw new Error("Update response invalid");
-      }
-    } catch (err) {
-      console.error("Status update error:", err);
-      select.val(prevStatus);
-      select.removeClass("status-PROCESS status-PAUSE status-DELETE");
-      select.addClass(`status-${prevStatus}`);
-      window.showToast(
-        "Update Failed",
-        "Could not update course status. Please try again.",
-        "error",
-      );
-    }
-  });
-
-  // Image Upload Slots Live Preview Handlers
-  function attachSlotPreview(slotIndex) {
-    const slot = $(`#slot-${slotIndex}`);
-    const input = $(`#file-input-${slotIndex}`);
-    const preview = $(`#preview-${slotIndex}`);
-
-    input.on("change", function () {
-      const file = this.files[0];
-      if (!file) return;
-
-      const validTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
-      if (!validTypes.includes(file.type)) {
-        window.showToast(
-          "Invalid Format",
-          "Please upload only JPG, PNG, or WEBP images.",
-          "error",
-        );
-        this.value = "";
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        preview.attr("src", e.target.result).show();
-        slot.addClass("has-image");
-        slot.find(".overlay-text").text("Change Photo");
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  for (let i = 1; i <= 5; i++) {
-    attachSlotPreview(i);
-  }
-
-  // Robust Client-Side Validation on New Course Form Submit
-  $("#create-course-form").on("submit", function (e) {
-    const name = $("#form-course-name").val().trim();
-    const category = $("#form-course-category").val();
-    const price = $("#form-course-price").val().trim();
-    const duration = $("#form-course-duration").val();
-    const desc = $("#form-course-description").val().trim();
-    const coverFile = $("#file-input-1")[0].files[0];
-
-    if (!name) {
-      e.preventDefault();
-      window.showToast(
-        "Title Required",
-        "Please provide a name for the course.",
-        "error",
-      );
-      $("#form-course-name").focus();
-      return false;
-    }
-
-    if (!category) {
-      e.preventDefault();
-      window.showToast(
-        "Category Required",
-        "Please select a course category.",
-        "error",
-      );
-      $("#form-course-category").focus();
-      return false;
-    }
-
-    if (!price || isNaN(Number(price)) || Number(price) < 0) {
-      e.preventDefault();
-      window.showToast(
-        "Price Required",
-        "Please provide a valid price.",
-        "error",
-      );
-      $("#form-course-price").focus();
-      return false;
-    }
-
-    if (!duration) {
-      e.preventDefault();
-      window.showToast(
-        "Duration Required",
-        "Please select a course duration.",
-        "error",
-      );
-      $("#form-course-duration").focus();
-      return false;
-    }
-
-    if (!desc) {
-      e.preventDefault();
-      window.showToast(
-        "Description Required",
-        "Please provide a description for the course.",
-        "warning",
-      );
-      $("#form-course-description").focus();
-      return false;
-    }
-
-    if (!coverFile) {
-      e.preventDefault();
-      window.showToast(
-        "Photo Required",
-        "Please upload at least one course photo in Cover Slot 1.",
-        "warning",
-      );
-      $("#slot-1").addClass("pulse-error");
-      setTimeout(() => $("#slot-1").removeClass("pulse-error"), 1500);
-      return false;
-    }
-
-    return true;
-  });
-
-  // Client-Side Real-Time Filter & Search
-  let activeCategory = "ALL";
-  let searchQuery = "";
-
-  function applyFilters() {
-    let visibleCount = 0;
-
-    $(".course-table-row").each(function () {
-      const row = $(this);
-      const rowCategory = (row.data("category") || "").toString().toUpperCase();
-      const rowName = (row.data("name") || "").toString().toLowerCase();
-
-      const matchesCategory =
-        activeCategory === "ALL" || rowCategory === activeCategory;
-
-      const matchesSearch =
-        !searchQuery || rowName.includes(searchQuery.toLowerCase());
-
-      if (matchesCategory && matchesSearch) {
-        row.show();
-        visibleCount++;
-      } else {
-        row.hide();
-      }
-    });
-
-    if (visibleCount === 0) {
-      $("#courses-empty-row").show();
-    } else {
-      $("#courses-empty-row").hide();
-    }
-  }
-
-  // Category Tabs Click
-  $(".filter-tab").on("click", function () {
-    $(".filter-tab").removeClass("active");
-    $(this).addClass("active");
-    activeCategory = $(this).data("category").toString().toUpperCase();
-    applyFilters();
-  });
-
-  // Search Input
-  $("#menu-search").on("input", function () {
-    searchQuery = $(this).val().trim();
-    applyFilters();
-  });
+  // Drop the flags so a refresh does not repeat the message
+  ["created", "updated", "openCreate"].forEach((key) =>
+    url.searchParams.delete(key),
+  );
+  window.history.replaceState({}, "", url);
 });

@@ -1,393 +1,139 @@
 <%- include('includes/header') %>
 <link rel="stylesheet" type="text/css" href="/css/courses.css" />
 
+<%
+  const categories = {
+    MATH: ['Math', 'fa-square-root-variable'],
+    PROGRAMMING: ['Programming', 'fa-code'],
+    ENGLISH: ['English', 'fa-book'],
+    KOREAN: ['Korean', 'fa-language'],
+    SCIENCE: ['Science', 'fa-flask'],
+    ART: ['Art', 'fa-palette'],
+    OTHER: ['Other', 'fa-tag'],
+  };
+  const durations = {
+    ONE_MONTH: '1 month',
+    THREE_MONTHS: '3 months',
+    SIX_MONTHS: '6 months',
+    ONE_YEAR: '1 year',
+  };
+  const statuses = ['PROCESS', 'PAUSE', 'DELETE'];
+%>
+
 <body>
-  <div class="courses-container baeum-shell">
+  <div class="baeum-shell">
     <%- include('includes/navbar', { pageTitle: 'Courses' }) %>
 
     <main class="baeum-main">
-      <!-- Header Controls Bar -->
-      <div class="menu-header-bar">
-        <div class="menu-header-left">
-          <h1 class="menu-page-title">
-            <span>Course Catalog</span>
-            <span class="menu-count-badge" id="menu-total-badge"><%= courses.length %> Courses</span>
-          </h1>
-          <p class="menu-page-subtitle">
-            Manage academy courses, categories, durations, pricing, and live availability.
+      <div class="courses-header">
+        <div>
+          <h1 class="courses-title">Course Catalog</h1>
+          <p class="courses-subtitle">
+            <%= courses.length %> courses. Manage categories, durations, pricing and availability.
           </p>
         </div>
-
-        <div class="menu-controls">
-          <!-- Live Search Box -->
-          <div class="menu-search-box">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input
-              type="text"
-              id="menu-search"
-              class="menu-search-input"
-              placeholder="Search courses by title..."
-              autocomplete="off"
-            />
-          </div>
-
-          <!-- New Course Trigger Button -->
-          <button class="btn-accent" id="process-btn">
-            <i class="fa-solid fa-plus"></i>
-            <span>Add New Course</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- New Course Creation Panel / Drawer -->
-      <section class="dish-create-card" id="dish-create-card">
-        <div class="dish-create-header">
-          <div class="dish-create-title">
-            <i class="fa-solid fa-graduation-cap"></i>
-            <span>Add New Course</span>
-          </div>
-          <button type="button" class="btn-ghost" id="cancel-btn">
-            <i class="fa-solid fa-xmark"></i>
-            <span>Close</span>
-          </button>
-        </div>
-
-        <form
-          action="/admin/course/create"
-          method="POST"
-          enctype="multipart/form-data"
-          id="create-course-form"
-          novalidate
-        >
-          <input type="hidden" name="courseStatus" value="PAUSE" />
-          
-          <div class="dish-create-grid">
-            <!-- Course Name -->
-            <div class="baeum-form-group">
-              <label class="baeum-label" for="form-course-name">
-                <span>Course Name</span>
-                <span class="required">*</span>
-              </label>
-              <input
-                type="text"
-                id="form-course-name"
-                name="courseName"
-                class="baeum-input"
-                placeholder="e.g. Full-Stack TypeScript Bootcamp"
-                required
-              />
-            </div>
-
-            <!-- Course Category -->
-            <div class="baeum-form-group">
-              <label class="baeum-label" for="form-course-category">
-                <span>Course Category</span>
-                <span class="required">*</span>
-              </label>
-              <select id="form-course-category" name="courseCategory" class="baeum-select course-category">
-                <option value="MATH">MATH</option>
-                <option value="PROGRAMMING" selected>PROGRAMMING</option>
-                <option value="ENGLISH">ENGLISH</option>
-                <option value="KOREAN">KOREAN</option>
-                <option value="SCIENCE">SCIENCE</option>
-                <option value="ART">ART</option>
-                <option value="OTHER">OTHER</option>
-              </select>
-            </div>
-
-            <!-- Course Price -->
-            <div class="baeum-form-group">
-              <label class="baeum-label" for="form-course-price">
-                <span>Price ($)</span>
-                <span class="required">*</span>
-              </label>
-              <input
-                type="number"
-                id="form-course-price"
-                name="coursePrice"
-                class="baeum-input"
-                placeholder="e.g. 99.00"
-                step="0.01"
-                min="0"
-                required
-              />
-            </div>
-
-            <!-- Course Duration -->
-            <div class="baeum-form-group">
-              <label class="baeum-label" for="form-course-duration">
-                <span>Course Duration</span>
-                <span class="required">*</span>
-              </label>
-              <select id="form-course-duration" name="courseDuration" class="baeum-select">
-                <option value="ONE_MONTH" selected>ONE_MONTH</option>
-                <option value="THREE_MONTHS">THREE_MONTHS</option>
-                <option value="SIX_MONTHS">SIX_MONTHS</option>
-                <option value="ONE_YEAR">ONE_YEAR</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Description (REQUIRED in Mongoose Schema) -->
-          <div class="baeum-form-group">
-            <label class="baeum-label" for="form-course-description">
-              <span>Course Description &amp; Syllabus</span>
-              <span class="required">*</span>
-            </label>
-            <textarea
-              id="form-course-description"
-              name="courseDescription"
-              class="baeum-textarea"
-              rows="3"
-              placeholder="e.g. Comprehensive introduction to algorithms, data structures, and modern web development."
-              required
-            ></textarea>
-          </div>
-
-          <!-- Image Upload Slots -->
-          <div class="image-upload-section">
-            <label class="baeum-label">
-              <span>Course Photography (Slot 1 Required)</span>
-              <span class="required">*</span>
-            </label>
-            
-            <div class="image-upload-grid">
-              <!-- Slot 1 (Primary / Required) -->
-              <div class="image-slot" id="slot-1">
-                <span class="image-slot-badge primary">Cover *</span>
-                <img src="" id="preview-1" class="image-slot-preview" alt="Slot 1 Preview" />
-                <div class="image-slot-overlay">
-                  <i class="fa-solid fa-cloud-arrow-up fa-lg"></i>
-                  <span class="overlay-text">Upload Cover</span>
-                </div>
-                <input
-                  type="file"
-                  id="file-input-1"
-                  name="courseImages"
-                  class="image-slot-input"
-                  accept="image/jpeg,image/png,image/webp,image/jpg"
-                />
-              </div>
-
-              <!-- Slot 2 -->
-              <div class="image-slot" id="slot-2">
-                <span class="image-slot-badge">Gallery 2</span>
-                <img src="" id="preview-2" class="image-slot-preview" alt="Slot 2 Preview" />
-                <div class="image-slot-overlay">
-                  <i class="fa-solid fa-camera fa-lg"></i>
-                  <span class="overlay-text">Add Photo</span>
-                </div>
-                <input
-                  type="file"
-                  id="file-input-2"
-                  name="courseImages"
-                  class="image-slot-input"
-                  accept="image/jpeg,image/png,image/webp,image/jpg"
-                />
-              </div>
-
-              <!-- Slot 3 -->
-              <div class="image-slot" id="slot-3">
-                <span class="image-slot-badge">Gallery 3</span>
-                <img src="" id="preview-3" class="image-slot-preview" alt="Slot 3 Preview" />
-                <div class="image-slot-overlay">
-                  <i class="fa-solid fa-camera fa-lg"></i>
-                  <span class="overlay-text">Add Photo</span>
-                </div>
-                <input
-                  type="file"
-                  id="file-input-3"
-                  name="courseImages"
-                  class="image-slot-input"
-                  accept="image/jpeg,image/png,image/webp,image/jpg"
-                />
-              </div>
-
-              <!-- Slot 4 -->
-              <div class="image-slot" id="slot-4">
-                <span class="image-slot-badge">Gallery 4</span>
-                <img src="" id="preview-4" class="image-slot-preview" alt="Slot 4 Preview" />
-                <div class="image-slot-overlay">
-                  <i class="fa-solid fa-camera fa-lg"></i>
-                  <span class="overlay-text">Add Photo</span>
-                </div>
-                <input
-                  type="file"
-                  id="file-input-4"
-                  name="courseImages"
-                  class="image-slot-input"
-                  accept="image/jpeg,image/png,image/webp,image/jpg"
-                />
-              </div>
-
-              <!-- Slot 5 -->
-              <div class="image-slot" id="slot-5">
-                <span class="image-slot-badge">Gallery 5</span>
-                <img src="" id="preview-5" class="image-slot-preview" alt="Slot 5 Preview" />
-                <div class="image-slot-overlay">
-                  <i class="fa-solid fa-camera fa-lg"></i>
-                  <span class="overlay-text">Add Photo</span>
-                </div>
-                <input
-                  type="file"
-                  id="file-input-5"
-                  name="courseImages"
-                  class="image-slot-input"
-                  accept="image/jpeg,image/png,image/webp,image/jpg"
-                />
-              </div>
-            </div>
-          </div>
-
-          <!-- Action Buttons -->
-          <div class="dish-create-actions">
-            <button type="button" class="btn-ghost" id="cancel-btn-bottom">Cancel</button>
-            <button type="submit" class="btn-accent" id="create-submit-btn">
-              <i class="fa-solid fa-check"></i>
-              <span>Publish Course</span>
-            </button>
-          </div>
-        </form>
-      </section>
-
-      <!-- Category Filter Tabs -->
-      <div class="category-filter-bar">
-        <button type="button" class="filter-tab active" data-category="ALL">
-          <i class="fa-solid fa-border-all"></i>
-          <span>All Courses</span>
-        </button>
-        <button type="button" class="filter-tab" data-category="MATH">
-          <i class="fa-solid fa-square-root-variable"></i>
-          <span>Math</span>
-        </button>
-        <button type="button" class="filter-tab" data-category="PROGRAMMING">
-          <i class="fa-solid fa-code"></i>
-          <span>Programming</span>
-        </button>
-        <button type="button" class="filter-tab" data-category="ENGLISH">
-          <i class="fa-solid fa-book"></i>
-          <span>English</span>
-        </button>
-        <button type="button" class="filter-tab" data-category="KOREAN">
-          <i class="fa-solid fa-language"></i>
-          <span>Korean</span>
-        </button>
-        <button type="button" class="filter-tab" data-category="SCIENCE">
-          <i class="fa-solid fa-flask"></i>
-          <span>Science</span>
-        </button>
-        <button type="button" class="filter-tab" data-category="ART">
-          <i class="fa-solid fa-palette"></i>
-          <span>Art</span>
-        </button>
-        <button type="button" class="filter-tab" data-category="OTHER">
-          <i class="fa-solid fa-ellipsis"></i>
-          <span>Other</span>
+        <button type="button" class="btn-accent" id="new-course-btn">
+          <i class="fa-solid fa-plus"></i>
+          <span>New course</span>
         </button>
       </div>
 
-      <!-- Courses Table -->
+      <div class="courses-filters">
+        <label class="filter-field">
+          <span>Status</span>
+          <select id="filter-status" class="baeum-select">
+            <option value="ALL">All statuses</option>
+            <% statuses.forEach((status) => { %>
+              <option value="<%= status %>"><%= status %></option>
+            <% }) %>
+          </select>
+        </label>
+        <label class="filter-field">
+          <span>Category</span>
+          <select id="filter-category" class="baeum-select">
+            <option value="ALL">All categories</option>
+            <% Object.entries(categories).forEach(([value, [label]]) => { %>
+              <option value="<%= value %>"><%= label %></option>
+            <% }) %>
+          </select>
+        </label>
+        <label class="filter-field filter-search">
+          <span>Search</span>
+          <input type="search" id="filter-search" class="baeum-input" placeholder="Search by course name" autocomplete="off" />
+        </label>
+      </div>
+
       <div class="baeum-table-container">
         <table class="baeum-table">
           <thead>
             <tr>
-              <th style="width: 50px;">#</th>
-              <th>Course &amp; Description</th>
+              <th>Course</th>
               <th>Category</th>
               <th>Duration</th>
               <th class="num">Price</th>
-              <th style="width: 150px;">Status</th>
+              <th class="num">Enrolled</th>
+              <th>Status</th>
+              <th>Edit</th>
             </tr>
           </thead>
-          <tbody id="courses-table-body">
-            <% if (courses && courses.length > 0) { %>
-              <% courses.forEach(function(value, index) { %>
-                <tr
-                  class="course-table-row"
-                  data-category="<%= value.courseCategory %>"
-                  data-name="<%= value.courseName %>"
-                >
-                  <td class="row-index"><%= index + 1 %></td>
-                  <td>
-                    <div class="dish-name-cell">
-                      <div class="dish-thumb-box">
-                        <% if (value.courseImages && value.courseImages.length > 0) { %>
-                          <img
-                            src="/<%= value.courseImages[0] %>"
-                            alt="<%= value.courseName %>"
-                            class="dish-thumb-img"
-                            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
-                          />
-                          <i class="fa-solid fa-graduation-cap dish-thumb-placeholder" style="display: none;"></i>
-                        <% } else { %>
-                          <i class="fa-solid fa-graduation-cap dish-thumb-placeholder"></i>
-                        <% } %>
-                      </div>
-                      <div class="dish-info">
-                        <span class="dish-title"><%= value.courseName %></span>
-                        <% if (value.courseDescription) { %>
-                          <span class="dish-desc-snippet" title="<%= value.courseDescription %>">
-                            <%= value.courseDescription %>
-                          </span>
-                        <% } %>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <span class="category-chip">
-                      <% if (value.courseCategory === 'MATH') { %>
-                        <i class="fa-solid fa-square-root-variable"></i>
-                      <% } else if (value.courseCategory === 'PROGRAMMING') { %>
-                        <i class="fa-solid fa-code"></i>
-                      <% } else if (value.courseCategory === 'ENGLISH') { %>
-                        <i class="fa-solid fa-book"></i>
-                      <% } else if (value.courseCategory === 'KOREAN') { %>
-                        <i class="fa-solid fa-language"></i>
-                      <% } else if (value.courseCategory === 'SCIENCE') { %>
-                        <i class="fa-solid fa-flask"></i>
-                      <% } else if (value.courseCategory === 'ART') { %>
-                        <i class="fa-solid fa-palette"></i>
+          <tbody>
+            <% courses.forEach((course) => { %>
+              <% const category = categories[course.courseCategory] || categories.OTHER; %>
+              <tr
+                class="course-table-row"
+                data-id="<%= course._id %>"
+                data-name="<%= course.courseName %>"
+                data-category="<%= course.courseCategory %>"
+                data-status="<%= course.courseStatus %>"
+                data-duration="<%= course.courseDuration %>"
+                data-price="<%= course.coursePrice %>"
+                data-description="<%= course.courseDescription %>"
+              >
+                <td>
+                  <div class="course-cell">
+                    <span class="course-thumb">
+                      <% if (course.courseImages && course.courseImages.length) { %>
+                        <img src="/<%= course.courseImages[0] %>" alt="" />
                       <% } else { %>
-                        <i class="fa-solid fa-tag"></i>
+                        <i class="fa-solid fa-graduation-cap"></i>
                       <% } %>
-                      <span><%= value.courseCategory %></span>
                     </span>
-                  </td>
-                  <td>
-                    <span>
-                      <%= value.courseDuration %>
-                    </span>
-                  </td>
-                  <td class="num">
-                    <span class="dish-price">$<%= Number(value.coursePrice).toFixed(2) %></span>
-                  </td>
-                  <td>
-                    <select
-                      class="status-pill-select new-course-status status-<%= value.courseStatus %>"
-                      id="<%= value._id %>"
-                      data-id="<%= value._id %>"
-                      data-prev-status="<%= value.courseStatus %>"
-                    >
-                      <option value="PROCESS" <%= value.courseStatus === 'PROCESS' ? 'selected' : '' %>>PROCESS</option>
-                      <option value="PAUSE" <%= value.courseStatus === 'PAUSE' ? 'selected' : '' %>>PAUSE</option>
-                      <option value="DELETE" <%= value.courseStatus === 'DELETE' ? 'selected' : '' %>>DELETE</option>
-                    </select>
-                  </td>
-                </tr>
-              <% }) %>
-            <% } %>
+                    <span class="course-name"><%= course.courseName %></span>
+                  </div>
+                </td>
+                <td>
+                  <span class="category-chip">
+                    <i class="fa-solid <%= category[1] %>"></i>
+                    <span><%= category[0] %></span>
+                  </span>
+                </td>
+                <td><%= durations[course.courseDuration] || course.courseDuration %></td>
+                <td class="num">$<%= Number(course.coursePrice).toFixed(2) %></td>
+                <td class="num"><%= enrolled[String(course._id)] || 0 %></td>
+                <td>
+                  <select
+                    class="status-pill-select course-status status-<%= course.courseStatus %>"
+                    data-id="<%= course._id %>"
+                    aria-label="Status of <%= course.courseName %>"
+                  >
+                    <% statuses.forEach((status) => { %>
+                      <option value="<%= status %>" <%= course.courseStatus === status ? 'selected' : '' %>><%= status %></option>
+                    <% }) %>
+                  </select>
+                </td>
+                <td>
+                  <button type="button" class="course-edit-btn" aria-label="Edit <%= course.courseName %>">
+                    <i class="fa-solid fa-pen"></i>
+                  </button>
+                </td>
+              </tr>
+            <% }) %>
 
-            <!-- Empty row when filter returns no matches -->
-            <tr id="courses-empty-row" <% if (courses && courses.length > 0) { %>style="display: none;"<% } %>>
-              <td colspan="6">
+            <tr id="courses-empty-row" <% if (courses.length) { %>style="display: none;"<% } %>>
+              <td colspan="7">
                 <div class="table-empty-state">
-                  <div class="table-empty-icon">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                  </div>
-                  <div class="table-empty-title">
-                    No Courses Found
-                  </div>
-                  <div>Select a different category tab or clear your search term.</div>
+                  <div class="table-empty-icon"><i class="fa-solid fa-book-open"></i></div>
+                  <div>No courses to show. Change the filters or add a new course.</div>
                 </div>
               </td>
             </tr>
@@ -396,6 +142,82 @@
       </div>
     </main>
   </div>
+
+  <!-- Create / Edit Slide-over Panel -->
+  <dialog class="course-panel" id="course-panel" aria-labelledby="course-panel-title">
+    <form action="/admin/course/create" method="POST" enctype="multipart/form-data" id="course-form" novalidate>
+      <div class="course-panel-head">
+        <h2 id="course-panel-title">New course</h2>
+        <button type="button" class="course-edit-btn panel-close" aria-label="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="course-panel-body">
+        <input type="hidden" name="courseStatus" value="PAUSE" />
+
+        <div class="baeum-form-group">
+          <label class="baeum-label" for="form-course-name">Course name <span class="required">*</span></label>
+          <input type="text" id="form-course-name" name="courseName" class="baeum-input" placeholder="e.g. Full-Stack TypeScript Bootcamp" />
+        </div>
+
+        <div class="course-form-row">
+          <div class="baeum-form-group">
+            <label class="baeum-label" for="form-course-category">Category <span class="required">*</span></label>
+            <select id="form-course-category" name="courseCategory" class="baeum-select">
+              <% Object.entries(categories).forEach(([value, [label]]) => { %>
+                <option value="<%= value %>"><%= label %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="baeum-form-group">
+            <label class="baeum-label" for="form-course-duration">Duration <span class="required">*</span></label>
+            <select id="form-course-duration" name="courseDuration" class="baeum-select">
+              <% Object.entries(durations).forEach(([value, label]) => { %>
+                <option value="<%= value %>"><%= label %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+
+        <div class="baeum-form-group">
+          <label class="baeum-label" for="form-course-price">Price ($) <span class="required">*</span></label>
+          <input type="number" id="form-course-price" name="coursePrice" class="baeum-input" placeholder="e.g. 99.00" step="0.01" min="0" />
+        </div>
+
+        <div class="baeum-form-group">
+          <label class="baeum-label" for="form-course-description">Description <span class="required">*</span></label>
+          <textarea id="form-course-description" name="courseDescription" class="baeum-textarea" rows="4" placeholder="What will students learn?"></textarea>
+        </div>
+
+        <fieldset id="course-images">
+          <legend class="baeum-label">Images (cover is required) <span class="required">*</span></legend>
+          <div class="image-upload-grid">
+            <% for (let i = 1; i <= 5; i++) { %>
+              <div class="image-slot">
+                <span class="image-slot-label"><%= i === 1 ? 'Cover' : 'Image ' + i %></span>
+                <img src="" class="image-slot-preview" alt="" />
+                <input
+                  type="file"
+                  name="courseImages"
+                  class="image-slot-input"
+                  accept="image/jpeg,image/png,image/webp,image/jpg"
+                  aria-label="<%= i === 1 ? 'Cover image' : 'Image ' + i %>"
+                />
+              </div>
+            <% } %>
+          </div>
+        </fieldset>
+
+        <p class="form-error" id="course-form-error" role="alert"></p>
+      </div>
+
+      <div class="course-panel-foot">
+        <button type="button" class="btn-ghost panel-close">Cancel</button>
+        <button type="submit" class="btn-accent" id="course-submit-btn">Create course</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- Course Creation Result Popup -->
   <dialog class="course-popup" id="course-popup" aria-labelledby="course-popup-title">

@@ -40,7 +40,7 @@
 .top-list { margin: 0; padding-left: 1.25rem; }
 .top-list li { padding: 0.45rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
 .top-list li:last-child { border-bottom: 0; }
-.top-views { float: right; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.top-count { float: right; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
 .dash-section-head { display: flex; align-items: baseline; justify-content: space-between; }
 .dash-section-head a { font-size: 0.875rem; font-weight: 700; }

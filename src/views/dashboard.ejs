@@ -51,13 +51,13 @@
         </div>
 
         <div class="dash-card">
-          <h2 class="dash-title">Top courses by views</h2>
+          <h2 class="dash-title">Top courses by enrollment</h2>
           <% if (topCourses.length) { %>
             <ol class="top-list">
               <% topCourses.forEach((course) => { %>
                 <li>
                   <span><%= course.courseName %></span>
-                  <span class="top-views"><%= course.courseViews %> views</span>
+                  <span class="top-count"><%= course.enrolledCount %> enrolled</span>
                 </li>
               <% }) %>
             </ol>
