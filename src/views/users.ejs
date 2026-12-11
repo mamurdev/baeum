@@ -7,16 +7,16 @@
 
     <main class="users-main-wrap">
       <% if (!member) { %>
-        <!-- Unauthorized Guest View -->
+        <!-- Unauthorized Visitor View -->
         <div class="auth-required-card">
           <div class="auth-required-icon">
             <i class="fa-solid fa-lock"></i>
           </div>
           <h2 style="font-family: var(--font-display); font-size: 1.75rem; margin-bottom: 0.75rem;">
-            Restricted Patron Directory
+            Restricted Student Directory
           </h2>
           <p style="color: var(--text-secondary); margin-bottom: 2rem;">
-            Please sign in with authorized restaurant manager credentials to inspect customer profiles and membership standings.
+            Please sign in with authorized academy administrator credentials to view student profiles and membership standings.
           </p>
           <a href="/admin/login" class="btn-accent">
             <i class="fa-solid fa-right-to-bracket"></i>
@@ -28,11 +28,11 @@
         <div class="users-header-bar">
           <div class="users-header-left">
             <h1 class="users-page-title">
-              <span>Patrons &amp; Members Directory</span>
+              <span>Students &amp; Members Directory</span>
               <span class="users-count-badge" id="header-total-badge"><%= users.length %> Total</span>
             </h1>
             <p class="users-page-subtitle">
-              Audit customer account standings, contact records, active privileges, and dining permissions.
+              Review student account standings, contact records, active privileges, and enrollment permissions.
             </p>
           </div>
         </div>
@@ -51,7 +51,7 @@
               <i class="fa-solid fa-users"></i>
             </div>
             <div class="stat-details">
-              <span class="stat-label">Total Patrons</span>
+              <span class="stat-label">Total Students</span>
               <span class="stat-value" id="stat-count-total"><%= totalUsers %></span>
             </div>
           </div>
@@ -62,7 +62,7 @@
               <i class="fa-solid fa-circle-check"></i>
             </div>
             <div class="stat-details">
-              <span class="stat-label">Active Diners</span>
+              <span class="stat-label">Active Students</span>
               <span class="stat-value" id="stat-count-active"><%= activeUsers %></span>
             </div>
           </div>
@@ -142,7 +142,7 @@
         <!-- Live Filter Feedback Summary -->
         <div class="filter-summary-row">
           <span class="filter-summary-text">
-            Showing <b id="visible-users-count"><%= totalUsers %></b> of <b><%= totalUsers %></b> patrons
+            Showing <b id="visible-users-count"><%= totalUsers %></b> of <b><%= totalUsers %></b> students
           </span>
           <span class="filter-reset-link" id="filter-reset-link">
             <i class="fa-solid fa-rotate-left mr-1"></i>
@@ -150,13 +150,13 @@
           </span>
         </div>
 
-        <!-- Patrons Table -->
+        <!-- Students Table -->
         <div class="burak-table-container">
           <table class="burak-table">
             <thead>
               <tr>
                 <th style="width: 50px;">#</th>
-                <th>Patron / Member Profile</th>
+                <th>Student / Member Profile</th>
                 <th>Contact Telephone</th>
                 <th style="width: 170px;">Account Status</th>
               </tr>
@@ -210,7 +210,7 @@
                         <% } %>
                         <div class="user-info">
                           <span class="user-nick"><%= value.memberNick %></span>
-                          <span class="user-role-tag">Customer Patron</span>
+                          <span class="user-role-tag">Student</span>
                         </div>
                       </div>
                     </td>
@@ -250,7 +250,7 @@
                       <i class="fa-solid fa-user-slash"></i>
                     </div>
                     <div style="font-weight: 700; font-size: 1.15rem; color: var(--text-primary); margin-bottom: 0.5rem;">
-                      No Patrons in This Category
+                      No Students in This Category
                     </div>
                     <div>Try selecting another status tab or clear your search input.</div>
                   </div>

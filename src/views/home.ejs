@@ -14,13 +14,13 @@
         </div>
         <h1 class="home-hero-title">
           <% if (member) { %>
-            Welcome back, Chef <%= member.memberNick %>
+            Welcome back, Instructor <%= member.memberNick %>
           <% } else { %>
-            Haute Gastronomy &bull; Burak Atelier
+            Learning Starts Here &bull; Baeum Academy
           <% } %>
         </h1>
         <p class="home-hero-desc">
-          Orchestrate restaurant operations, curate signature dishes, manage table reservations, and monitor customer engagements through a refined administrative environment.
+          Run academy operations, shape your curriculum, manage enrollments, and follow student engagement from one administrative workspace.
         </p>
 
         <div class="home-hero-actions">
@@ -31,7 +31,7 @@
             </a>
             <a href="/admin/user/all" class="btn-ghost">
               <i class="fa-solid fa-users"></i>
-              <span>Patrons Directory</span>
+              <span>Students Directory</span>
             </a>
           <% } else { %>
             <a href="/admin/login" class="btn-accent">
@@ -40,7 +40,7 @@
             </a>
             <a href="/admin/signup" class="btn-ghost">
               <i class="fa-solid fa-user-plus"></i>
-              <span>Create Restaurant Account</span>
+              <span>Create Academy Account</span>
             </a>
           <% } %>
         </div>
@@ -66,7 +66,7 @@
           </div>
         </a>
 
-        <!-- Card 2: Users & Patrons -->
+        <!-- Card 2: Users & Students -->
         <a href="/admin/user/all" class="burak-card">
           <div class="burak-card-top">
             <div class="burak-card-icon">
@@ -74,12 +74,12 @@
             </div>
             <span class="burak-card-tag">Accounts & Staff</span>
           </div>
-          <h2 class="burak-card-title">Patrons Directory</h2>
+          <h2 class="burak-card-title">Students Directory</h2>
           <p class="burak-card-desc">
-            Browse registered diners and system users. Audit contact telephone numbers and control membership status permissions.
+            Browse registered students and system users. Audit contact telephone numbers and control membership status permissions.
           </p>
           <div class="burak-card-link">
-            <span>View Patrons</span>
+            <span>View Students</span>
             <i class="fa-solid fa-arrow-right"></i>
           </div>
         </a>

@@ -1,5 +1,5 @@
 /**
- * BURAK USERS & PATRONS DIRECTORY INTERACTIVITY
+ * BAEUM USERS & STUDENTS DIRECTORY INTERACTIVITY
  * Segmented status filters, dynamic count updates, query param sync, and async editing
  */
 
@@ -37,7 +37,7 @@
 */
 
 $(function () {
-  console.log("Burak Users Controller Initialized");
+  console.log("Baeum Users Controller Initialized");
 
   // Read initial status filter from URL or data attribute
   const urlParams = new URLSearchParams(window.location.search);
@@ -216,7 +216,7 @@ $(function () {
 
         select.blur();
         window.showToast(
-          "Patron Status Updated",
+          "Student Status Updated",
           `User access status is now ${newStatus}.`,
           "success"
         );
@@ -231,7 +231,7 @@ $(function () {
       row.attr("data-status", prevStatus);
       window.showToast(
         "Update Failed",
-        "Could not update patron status. Please verify permissions.",
+        "Could not update student status. Please verify permissions.",
         "error"
       );
     }

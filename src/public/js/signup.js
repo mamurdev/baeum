@@ -57,14 +57,14 @@ function validateSignupForm() {
     ? $(".member-image").get(0).files[0].name
     : null;
   if (!memberImage) {
-    alert("Please insert restaurant image!");
+    alert("Please insert academy logo!");
   return false;
   }
 }
  */
 
 $(function () {
-  console.log("Burak Signup Controller Initialized");
+  console.log("Baeum Signup Controller Initialized");
 
   const imageInput = $("#input-file");
   const previewImg = $("#signup-avatar-preview");
@@ -94,8 +94,8 @@ $(function () {
     reader.onload = function (e) {
       previewImg.attr("src", e.target.result);
       window.showToast(
-        "Avatar Loaded",
-        "Restaurant preview image updated.",
+        "Logo Loaded",
+        "Academy logo preview updated.",
         "info",
       );
     };
@@ -122,7 +122,7 @@ $(function () {
       e.preventDefault();
       window.showToast(
         "Photo Required",
-        "Please select a restaurant profile image before submitting.",
+        "Please select an academy logo before submitting.",
         "warning",
       );
       return false;

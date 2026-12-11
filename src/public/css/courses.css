@@ -1,6 +1,6 @@
 /* ==========================================================================
    BAEUM COURSES / CATALOG MANAGEMENT
-   Fresh Tables, Category Chips, Responsive Image Upload Grid
+   Course Tables, Category Chips, Responsive Image Upload Grid
    ========================================================================== */
 
 .courses-container {
@@ -233,7 +233,7 @@
   border: 1px solid var(--rose-border);
 }
 
-/* Dish Creation Panel / Drawer */
+/* Course Creation Panel / Drawer */
 .dish-create-card {
   display: none;
   background: #FFFFFF;

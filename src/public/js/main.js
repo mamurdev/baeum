@@ -1,5 +1,5 @@
 /**
- * BURAK RESTAURANT - GLOBAL INTERACTION ENGINE
+ * BAEUM ACADEMY - GLOBAL INTERACTION ENGINE
  * Toast notifications, admin profile popover, navigation active states, robust logout
  */
 
@@ -55,7 +55,7 @@ window.handleLogout = function (e) {
 
 // Global page load initializations
 document.addEventListener("DOMContentLoaded", function () {
-  console.log("Burak Haute Gastronomy UI Loaded");
+  console.log("Baeum Academy UI Loaded");
 
   // Highlight active link in navbar based on current pathname
   const currentPath = window.location.pathname;

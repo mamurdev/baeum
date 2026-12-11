@@ -1,9 +1,9 @@
 /**
- * BURAK COMMAND CENTER / HOME INTERACTIVITY
+ * BAEUM COMMAND CENTER / HOME INTERACTIVITY
  */
 
 $(function () {
-  console.log("Burak Command Center Controller Initialized");
+  console.log("Baeum Command Center Controller Initialized");
 
   // Subtle interactive hover ripples on action cards
   $(".burak-card").on("mouseenter", function () {

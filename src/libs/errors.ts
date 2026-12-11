@@ -16,7 +16,7 @@ export enum Message {
   UPDATE_FAILED = "Update is failed!",
   USED_NICK_PHONE = "Already used nickname or phone is being inserted!",
   TOKEN_CREATION_FAILED = "Token Creation Error!",
-  BLOCKED_USER = "You have been blocked. Contact the restaurant",
+  BLOCKED_USER = "You have been blocked. Contact the academy",
   NO_MEMBER_NICK = "No such member exists!",
   WRONG_PASSWORD = "Wrong Password. Try again!",
   NOT_AUTHENTICATED = "You're not authenticated"

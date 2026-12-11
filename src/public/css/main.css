@@ -1,6 +1,6 @@
 /* ==========================================================================
-   BURAK RESTAURANT DESIGN SYSTEM (LUMINOUS MEDITERRANEAN EDITORIAL)
-   Theme: Fresh, Warm, Sunlit & Appetizing Gourmet Hospitality
+   BAEUM ACADEMY DESIGN SYSTEM
+   Theme: Fresh, Warm & Bright
    ========================================================================== */
 
 :root {
@@ -13,7 +13,7 @@
   --bg-elevated: #F4F1EA;
   --bg-subtle: #F3EFE6;
   
-  /* Primary Brand: Warm Mediterranean Terracotta & Sun-Dried Paprika */
+  /* Primary Brand: Warm Terracotta */
   --accent-primary: #C84B31;
   --accent-primary-hover: #B23C23;
   --accent-primary-light: #FFF4F0;
