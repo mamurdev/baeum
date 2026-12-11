@@ -1,0 +1,33 @@
+/* ==========================================================================
+   BAEUM ACADEMY ENROLLMENTS
+   ========================================================================== */
+
+.enroll-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.enroll-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.enroll-tab:hover { border-color: var(--primary); color: var(--primary); }
+.enroll-tab.active { background: var(--primary); border-color: var(--primary); color: var(--on-dark); }
+.enroll-count {
+  padding: 0 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.75rem;
+}
+
+.enroll-student { font-weight: 700; }
+.enroll-phone { color: var(--text-muted); font-size: 0.8rem; }
+.enroll-actions { display: flex; gap: 0.5rem; white-space: nowrap; }
+.btn-small { padding: 0.3rem 0.75rem; font-size: 0.8rem; }
+
+.enroll-pages { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem; font-size: 0.875rem; }

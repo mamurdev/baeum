@@ -27,8 +27,7 @@ class CourseService {
   public async getCourses(inquiry: CourseInquiry): Promise<Course[]> {
     const match: T = { courseStatus: CourseStatus.PROCESS };
 
-    if (inquiry.courseCategory)
-      match.courseCategory = inquiry.courseCategory;
+    if (inquiry.courseCategory) match.courseCategory = inquiry.courseCategory;
     if (inquiry.search)
       match.courseName = {
         $regex: new RegExp(
@@ -119,11 +118,9 @@ class CourseService {
     input: CourseUpdateInput,
   ): Promise<Course> {
     id = shapeIntoMongooseObjectId(id);
-    const result = await this.courseModel.findOneAndUpdate(
-      { _id: id },
-      input,
-      { new: true },
-    );
+    const result = await this.courseModel.findOneAndUpdate({ _id: id }, input, {
+      new: true,
+    });
     if (!result) throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
     return result;
   }

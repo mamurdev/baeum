@@ -1,11 +1,13 @@
 import { NextFunction, Request, Response } from "express";
 import { T } from "../libs/types/common";
 import MemberService from "../models/Member.service";
+import DashboardService from "../models/Dashboard.service";
 import { AdminRequest, LoginInput, MemberInput } from "../libs/types/member";
 import { MemberType } from "../libs/enums/member.enum";
 import Errors, { HttpCode, Message } from "../libs/errors";
 
 const memberService = new MemberService();
+const dashboardService = new DashboardService();
 const adminController: T = {};
 
 adminController.goHome = (req: Request, res: Response) => {
@@ -16,6 +18,17 @@ adminController.goHome = (req: Request, res: Response) => {
   } catch (err) {
     res.redirect("/admin");
     console.log("Error, goHome:", err);
+  }
+};
+
+adminController.getDashboard = async (req: Request, res: Response) => {
+  try {
+    console.log("getDashboard");
+    const data = await dashboardService.getDashboardData();
+    res.render("dashboard", data);
+  } catch (err) {
+    console.log("Error, getDashboard:", err);
+    res.redirect("/admin");
   }
 };
 
@@ -51,7 +64,7 @@ adminController.processLogin = async (
     // TODO: Session Authentication
     req.session.member = result;
     req.session.save(function () {
-      res.redirect("/admin/course/all");
+      res.redirect("/admin/dashboard");
     });
   } catch (err) {
     const message =
@@ -80,7 +93,7 @@ adminController.processSignup = async (
     // TODO: Session Authentication
     req.session.member = result;
     req.session.save(function () {
-      res.redirect("/admin/course/all");
+      res.redirect("/admin/dashboard");
     });
   } catch (err) {
     const message =

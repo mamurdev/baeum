@@ -97,39 +97,13 @@ textarea:focus-visible {
 
 .baeum-brand {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0 0.5rem 1.25rem;
-  margin-bottom: 1rem;
-  border-bottom: 1px solid var(--on-dark-tint);
-  color: var(--on-dark);
-}
-.baeum-brand:hover { color: var(--on-dark); }
-
-.baeum-brand-icon {
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
   justify-content: center;
+  padding: 0.5rem;
+  margin-bottom: 1.25rem;
   border-radius: var(--radius);
-  background: var(--highlight);
-  color: var(--primary-dark);
-  font-size: 1.15rem;
+  background: var(--surface);
 }
-
-.baeum-brand-title { display: flex; flex-direction: column; }
-.baeum-brand-title .main-title {
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  font-weight: 700;
-  line-height: 1.2;
-}
-.baeum-brand-title .sub-title {
-  font-size: 0.75rem;
-  color: var(--on-dark-muted);
-}
+.baeum-logo { width: 160px; height: 48px; }
 
 .baeum-nav-menu { display: flex; flex-direction: column; gap: 0.25rem; }
 
@@ -150,15 +124,6 @@ a.baeum-nav-link:hover { background: var(--on-dark-tint); color: var(--on-dark);
   color: var(--on-dark);
   box-shadow: inset 3px 0 0 var(--highlight);
 }
-.baeum-nav-link.disabled { cursor: default; }
-.baeum-nav-soon {
-  margin-left: auto;
-  font-size: 0.7rem;
-  padding: 0.1rem 0.5rem;
-  border: 1px solid var(--on-dark-muted);
-  border-radius: var(--radius-pill);
-}
-
 .baeum-sidebar-footer {
   position: relative;
   margin-top: auto;
@@ -442,6 +407,20 @@ a.baeum-nav-link:hover { background: var(--on-dark-tint); color: var(--on-dark);
 .status-pill-select.status-FINISH { background-color: var(--primary-soft); color: var(--primary); }
 .status-pill-select.status-DELETE,
 .status-pill-select.status-BLOCK { background-color: var(--danger-soft); color: var(--danger); }
+
+.status-pill {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+.status-pill.status-PROCESS { background: var(--accent-soft); color: var(--accent-strong); }
+.status-pill.status-PAUSE { background: var(--highlight-soft); color: var(--highlight-text); }
+.status-pill.status-FINISH { background: var(--primary-soft); color: var(--primary); }
+.status-pill.status-DELETE { background: var(--danger-soft); color: var(--danger); }
 
 .category-chip {
   display: inline-flex;

@@ -1,0 +1,93 @@
+<%- include('includes/header') %>
+<link rel="stylesheet" type="text/css" href="/css/enrollments.css" />
+
+<body>
+  <div class="baeum-shell">
+    <%- include('includes/navbar', { pageTitle: 'Enrollments' }) %>
+
+    <main class="baeum-main">
+      <nav class="enroll-tabs" aria-label="Filter by status">
+        <% ['ALL', 'PAUSE', 'PROCESS', 'FINISH', 'DELETE'].forEach((status) => { %>
+          <a
+            href="/admin/enrollment/all?status=<%= status %>"
+            class="enroll-tab <%= status === activeStatus ? 'active' : '' %>"
+            <% if (status === activeStatus) { %>aria-current="page"<% } %>
+          >
+            <span><%= status %></span>
+            <span class="enroll-count"><%= status === 'ALL' ? allCount : counts[status] || 0 %></span>
+          </a>
+        <% }) %>
+      </nav>
+
+      <div class="baeum-table-container">
+        <table class="baeum-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Courses</th>
+              <th class="num">Total</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% enrollments.forEach((item) => { %>
+              <% const student = item.memberData[0]; %>
+              <tr>
+                <td>
+                  <div class="enroll-student"><%= student ? student.memberNick : 'Unknown' %></div>
+                  <div class="enroll-phone"><%= student ? student.memberPhone : '' %></div>
+                </td>
+                <td><%= item.courseData.map((c) => c.courseName).join(', ') %></td>
+                <td class="num">$<%= Number(item.enrollmentTotal).toFixed(2) %></td>
+                <td><span class="status-pill status-<%= item.enrollmentStatus %>"><%= item.enrollmentStatus %></span></td>
+                <td><%= new Date(item.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %></td>
+                <td>
+                  <div class="enroll-actions">
+                    <% if (item.enrollmentStatus === 'PAUSE') { %>
+                      <button type="button" class="btn-accent btn-small enroll-action" data-id="<%= item._id %>" data-status="PROCESS">Approve</button>
+                    <% } %>
+                    <% if (item.enrollmentStatus === 'PROCESS') { %>
+                      <button type="button" class="btn-accent btn-small enroll-action" data-id="<%= item._id %>" data-status="FINISH">Complete</button>
+                    <% } %>
+                    <% if (item.enrollmentStatus === 'PAUSE' || item.enrollmentStatus === 'PROCESS') { %>
+                      <button type="button" class="btn-ghost btn-small enroll-action" data-id="<%= item._id %>" data-status="DELETE">Delete</button>
+                    <% } else { %>
+                      <span class="enroll-phone">No actions</span>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+            <% if (!enrollments.length) { %>
+              <tr>
+                <td colspan="6">
+                  <div class="table-empty-state">
+                    <div class="table-empty-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+                    <div>No enrollments with this status yet.</div>
+                  </div>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <% if (totalPages > 1) { %>
+        <nav class="enroll-pages" aria-label="Pagination">
+          <% if (page > 1) { %>
+            <a class="btn-ghost btn-small" href="/admin/enrollment/all?status=<%= activeStatus %>&page=<%= page - 1 %>">Previous</a>
+          <% } %>
+          <span>Page <%= page %> of <%= totalPages %></span>
+          <% if (page < totalPages) { %>
+            <a class="btn-ghost btn-small" href="/admin/enrollment/all?status=<%= activeStatus %>&page=<%= page + 1 %>">Next</a>
+          <% } %>
+        </nav>
+      <% } %>
+    </main>
+  </div>
+
+  <script type="text/javascript" src="/js/enrollments.js"></script>
+
+<%- include('includes/footer') %>

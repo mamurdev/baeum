@@ -1,6 +1,6 @@
 import { ExtendedRequest } from "../libs/types/member";
 import { T } from "../libs/types/common";
-import { Response } from "express";
+import { Request, Response } from "express";
 import EnrollmentService from "../models/Enrollment.service";
 import Errors, { HttpCode } from "../libs/errors";
 import {
@@ -70,6 +70,68 @@ enrollmentController.updateEnrollment = async (
     res.status(HttpCode.CREATED).json(result);
   } catch (err) {
     console.log("Error, updateEnrollment:", err);
+    if (err instanceof Errors) res.status(err.code).json(err);
+    else res.status(Errors.standard.code).json(Errors.standard);
+  }
+};
+
+// SSR
+const PAGE_SIZE = 10;
+
+enrollmentController.getAllEnrollments = async (
+  req: Request,
+  res: Response,
+) => {
+  try {
+    console.log("getAllEnrollments");
+    const requested = String(req.query.status).toUpperCase();
+    const status = Object.values(EnrollmentStatus).find((s) => s === requested);
+
+    const counts = await enrollmentService.countByStatus();
+    const allCount = Object.values(counts).reduce((sum, n) => sum + n, 0);
+    const total = status ? (counts[status] ?? 0) : allCount;
+
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const page = Math.min(
+      totalPages,
+      Math.max(1, Math.floor(Number(req.query.page)) || 1),
+    );
+
+    const enrollments = await enrollmentService.getAllEnrollments(
+      page,
+      PAGE_SIZE,
+      status,
+    );
+
+    res.render("enrollments", {
+      enrollments,
+      counts,
+      allCount,
+      activeStatus: status ?? "ALL",
+      page,
+      totalPages,
+      pageSize: PAGE_SIZE,
+    });
+  } catch (err) {
+    console.log("Error, getAllEnrollments:", err);
+    res.redirect("/admin");
+  }
+};
+
+enrollmentController.updateChosenEnrollment = async (
+  req: Request,
+  res: Response,
+) => {
+  try {
+    console.log("updateChosenEnrollment");
+    const result = await enrollmentService.updateEnrollmentByAdmin(
+      req.params.id as string,
+      req.body.enrollmentStatus,
+    );
+
+    res.status(HttpCode.OK).json({ data: result });
+  } catch (err) {
+    console.log("Error, updateChosenEnrollment:", err);
     if (err instanceof Errors) res.status(err.code).json(err);
     else res.status(Errors.standard.code).json(Errors.standard);
   }

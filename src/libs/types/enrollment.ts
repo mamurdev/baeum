@@ -23,6 +23,11 @@ export interface Enrollment {
   courseData: Course[];
 }
 
+// Enrollment as listed in the admin panel, with the student joined in
+export interface AdminEnrollment extends Enrollment {
+  memberData: { memberNick: string; memberPhone: string }[];
+}
+
 export interface EnrollmentItemInput {
   coursePrice: number;
   courseId: ObjectId;

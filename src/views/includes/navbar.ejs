@@ -1,16 +1,10 @@
 <aside class="baeum-sidebar" id="baeum-sidebar">
   <a href="/admin" class="baeum-brand">
-    <div class="baeum-brand-icon">
-      <i class="fa-solid fa-graduation-cap"></i>
-    </div>
-    <div class="baeum-brand-title">
-      <span class="main-title">Baeum Academy</span>
-      <span class="sub-title">배움 &bull; Administration</span>
-    </div>
+    <img src="/img/logo.svg" alt="Baeum Academy" class="baeum-logo" />
   </a>
 
   <nav class="baeum-nav-menu" aria-label="Main">
-      <a class="baeum-nav-link" href="/admin">
+      <a class="baeum-nav-link" href="<%= member ? '/admin/dashboard' : '/admin' %>">
         <i class="fa-solid fa-chart-pie"></i>
         <span>Dashboard</span>
       </a>
@@ -23,11 +17,10 @@
         <i class="fa-solid fa-user-graduate"></i>
         <span>Students</span>
       </a>
-      <span class="baeum-nav-link disabled" aria-disabled="true">
+      <a class="baeum-nav-link" href="/admin/enrollment/all">
         <i class="fa-solid fa-clipboard-list"></i>
         <span>Enrollments</span>
-        <span class="baeum-nav-soon">Soon</span>
-      </span>
+      </a>
       <% } %>
   </nav>
 

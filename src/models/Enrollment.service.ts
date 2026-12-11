@@ -2,6 +2,7 @@ import EnrollmentItemModel from "../schema/EnrollmentItem.model";
 import EnrollmentModel from "../schema/Enrollment.model";
 import { Member } from "../libs/types/member";
 import {
+  AdminEnrollment,
   Enrollment,
   EnrollmentInquiry,
   EnrollmentItemInput,
@@ -14,6 +15,13 @@ import MemberService from "./Member.service";
 import { EnrollmentStatus } from "../libs/enums/enrollment.enum";
 import CourseModel from "../schema/Course.model";
 import { CourseStatus } from "../libs/enums/course.enum";
+
+// Status changes an admin can make: new status -> statuses it can come from
+const ADMIN_TRANSITIONS: Record<string, EnrollmentStatus[]> = {
+  [EnrollmentStatus.PROCESS]: [EnrollmentStatus.PAUSE],
+  [EnrollmentStatus.FINISH]: [EnrollmentStatus.PROCESS],
+  [EnrollmentStatus.DELETE]: [EnrollmentStatus.PAUSE, EnrollmentStatus.PROCESS],
+};
 
 class EnrollmentService {
   private readonly enrollmentModel;
@@ -179,6 +187,85 @@ class EnrollmentService {
 
     if (enrollmentStatus === EnrollmentStatus.PROCESS) {
       await this.memberService.addUserPoint(member, 1);
+    }
+
+    return result;
+  }
+
+  /** SSR */
+  public async getAllEnrollments(
+    page: number,
+    limit: number,
+    status?: EnrollmentStatus,
+  ): Promise<AdminEnrollment[]> {
+    return await this.enrollmentModel
+      .aggregate([
+        { $match: status ? { enrollmentStatus: status } : {} },
+        { $sort: { createdAt: -1 } },
+        { $skip: (page - 1) * limit },
+        { $limit: limit },
+        {
+          $lookup: {
+            from: "enrollmentItems",
+            localField: "_id",
+            foreignField: "enrollmentId",
+            as: "enrollmentItems",
+          },
+        },
+        {
+          $lookup: {
+            from: "courses",
+            localField: "enrollmentItems.courseId",
+            foreignField: "_id",
+            as: "courseData",
+          },
+        },
+        {
+          $lookup: {
+            from: "members",
+            localField: "memberId",
+            foreignField: "_id",
+            as: "memberData",
+          },
+        },
+        { $project: { "memberData.memberPassword": 0 } },
+      ])
+      .exec();
+  }
+
+  public async countByStatus(): Promise<Record<string, number>> {
+    const groups = await this.enrollmentModel
+      .aggregate([{ $group: { _id: "$enrollmentStatus", count: { $sum: 1 } } }])
+      .exec();
+    return Object.fromEntries(groups.map((g) => [g._id, g.count]));
+  }
+
+  public async updateEnrollmentByAdmin(
+    id: string,
+    status: EnrollmentStatus,
+  ): Promise<Enrollment> {
+    const allowedFrom = ADMIN_TRANSITIONS[status];
+    if (!allowedFrom || !mongoose.isValidObjectId(id))
+      throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
+
+    // Matching on the current status makes the change happen only once
+    const result = await this.enrollmentModel
+      .findOneAndUpdate(
+        {
+          _id: shapeIntoMongooseObjectId(id),
+          enrollmentStatus: { $in: allowedFrom },
+        },
+        { enrollmentStatus: status },
+        { new: true },
+      )
+      .exec();
+    if (!result) throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
+
+    if (status === EnrollmentStatus.PROCESS) {
+      await this.memberService.addUserPoint(
+        { _id: result.memberId } as Member,
+        1,
+      );
     }
 
     return result;

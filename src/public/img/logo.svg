@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 48" role="img" aria-label="Baeum">
+  <g fill="none" stroke="#2A9D8F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 13C19 9 12 8.5 5 10v27c7-1.5 14-1 19 3 5-4 12-4.500 19-3V10c-7-1.500-14-1-19 3z"/>
+    <path d="M24 13v27"/>
+  </g>
+  <text x="54" y="34" fill="#1D3557" font-family="Georgia, 'Times New Roman', serif" font-size="29" font-weight="700">Baeum</text>
+</svg>

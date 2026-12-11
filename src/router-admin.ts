@@ -2,10 +2,17 @@ import express from "express";
 const routerAdmin = express.Router();
 import adminController from "./controllers/admin.controller";
 import courseController from "./controllers/course.controller";
+import enrollmentController from "./controllers/enrollment.controller";
 import makeUploader from "./libs/utils/uploader";
 
 /** Admin */
 routerAdmin.get("/", adminController.goHome);
+
+routerAdmin.get(
+  "/dashboard",
+  adminController.verifyAdmin,
+  adminController.getDashboard,
+);
 
 routerAdmin
   .get("/login", adminController.getLogin)
@@ -51,6 +58,18 @@ routerAdmin.post(
   "/user/edit",
   adminController.verifyAdmin,
   adminController.updateChosenUser,
+);
+
+/** Enrollment */
+routerAdmin.get(
+  "/enrollment/all",
+  adminController.verifyAdmin,
+  enrollmentController.getAllEnrollments,
+);
+routerAdmin.post(
+  "/enrollment/:id",
+  adminController.verifyAdmin,
+  enrollmentController.updateChosenEnrollment,
 );
 
 export default routerAdmin;

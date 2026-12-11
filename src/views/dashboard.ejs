@@ -1,0 +1,114 @@
+<%- include('includes/header') %>
+<link rel="stylesheet" type="text/css" href="/css/dashboard.css" />
+
+<body>
+  <div class="baeum-shell">
+    <%- include('includes/navbar', { pageTitle: 'Dashboard' }) %>
+
+    <%
+      const sum = (counts) => Object.values(counts).reduce((a, b) => a + b, 0);
+      const money = (n) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const totalEnrollments = sum(enrollmentCounts);
+      const maxStatus = Math.max(1, ...Object.values(enrollmentCounts));
+    %>
+
+    <main class="baeum-main">
+      <section class="stat-grid">
+        <div class="dash-card stat">
+          <span class="stat-name"><i class="fa-solid fa-book-open"></i> Courses</span>
+          <span class="stat-number"><%= sum(courseCounts) %></span>
+          <span class="stat-note"><%= courseCounts.PROCESS || 0 %> live &bull; <%= courseCounts.PAUSE || 0 %> paused &bull; <%= courseCounts.DELETE || 0 %> deleted</span>
+        </div>
+        <div class="dash-card stat">
+          <span class="stat-name"><i class="fa-solid fa-user-graduate"></i> Students</span>
+          <span class="stat-number"><%= sum(studentCounts) %></span>
+          <span class="stat-note"><%= studentCounts.ACTIVE || 0 %> active &bull; <%= studentCounts.BLOCK || 0 %> blocked &bull; <%= studentCounts.DELETE || 0 %> deleted</span>
+        </div>
+        <div class="dash-card stat">
+          <span class="stat-name"><i class="fa-solid fa-clipboard-list"></i> Enrollments</span>
+          <span class="stat-number"><%= totalEnrollments %></span>
+          <span class="stat-note"><%= enrollmentCounts.PAUSE || 0 %> waiting for approval</span>
+        </div>
+        <div class="dash-card stat">
+          <span class="stat-name"><i class="fa-solid fa-sack-dollar"></i> Revenue</span>
+          <span class="stat-number"><%= money(revenue) %></span>
+          <span class="stat-note">Active and completed enrollments</span>
+        </div>
+      </section>
+
+      <section class="dash-columns">
+        <div class="dash-card">
+          <h2 class="dash-title">Enrollments by status</h2>
+          <% ['PAUSE', 'PROCESS', 'FINISH', 'DELETE'].forEach((status) => { %>
+            <div class="bar-row">
+              <span class="bar-label"><%= status %></span>
+              <span class="bar-track">
+                <span class="bar-fill bar-<%= status %>" style="width: <%= ((enrollmentCounts[status] || 0) / maxStatus) * 100 %>%;"></span>
+              </span>
+              <span class="bar-value"><%= enrollmentCounts[status] || 0 %></span>
+            </div>
+          <% }) %>
+        </div>
+
+        <div class="dash-card">
+          <h2 class="dash-title">Top courses by views</h2>
+          <% if (topCourses.length) { %>
+            <ol class="top-list">
+              <% topCourses.forEach((course) => { %>
+                <li>
+                  <span><%= course.courseName %></span>
+                  <span class="top-views"><%= course.courseViews %> views</span>
+                </li>
+              <% }) %>
+            </ol>
+          <% } else { %>
+            <div class="table-empty-state">
+              <div class="table-empty-icon"><i class="fa-solid fa-book-open"></i></div>
+              <div>Add your first course to see it here.</div>
+            </div>
+          <% } %>
+        </div>
+      </section>
+
+      <div class="dash-section-head">
+        <h2 class="dash-title">Recent enrollments</h2>
+        <a href="/admin/enrollment/all">View all</a>
+      </div>
+      <div class="baeum-table-container">
+        <table class="baeum-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Courses</th>
+              <th class="num">Total</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% recentEnrollments.forEach((item) => { %>
+              <tr>
+                <td><%= item.memberData[0] ? item.memberData[0].memberNick : 'Unknown' %></td>
+                <td><%= item.courseData.map((c) => c.courseName).join(', ') %></td>
+                <td class="num"><%= money(item.enrollmentTotal) %></td>
+                <td><span class="status-pill status-<%= item.enrollmentStatus %>"><%= item.enrollmentStatus %></span></td>
+                <td><%= new Date(item.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %></td>
+              </tr>
+            <% }) %>
+            <% if (!recentEnrollments.length) { %>
+              <tr>
+                <td colspan="5">
+                  <div class="table-empty-state">
+                    <div class="table-empty-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+                    <div>Enrollments appear here when students sign up for courses.</div>
+                  </div>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+<%- include('includes/footer') %>
