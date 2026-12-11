@@ -3,7 +3,9 @@
 <link rel="stylesheet" type="text/css" href="/css/signup.css" />
 
 <body>
-  <div class="auth-page-container">
+  <div class="auth-layout">
+  <%- include('includes/auth-aside') %>
+  <main class="auth-page-container">
     <div class="auth-card signup-card-wide">
       <div class="auth-header">
         <div class="auth-brand-emblem">
@@ -23,8 +25,8 @@
 
         <div class="auth-grid-2">
           <!-- Academy Name -->
-          <div class="burak-form-group">
-            <label class="burak-label">
+          <div class="baeum-form-group">
+            <label class="baeum-label">
               <span>Academy / Brand</span>
               <span class="required">*</span>
             </label>
@@ -32,7 +34,7 @@
               <input
                 type="text"
                 name="memberNick"
-                class="burak-input member-nick"
+                class="baeum-input member-nick"
                 placeholder="e.g. Baeum Seoul"
                 required
                 autofocus
@@ -42,8 +44,8 @@
           </div>
 
           <!-- Phone Number -->
-          <div class="burak-form-group">
-            <label class="burak-label">
+          <div class="baeum-form-group">
+            <label class="baeum-label">
               <span>Contact Telephone</span>
               <span class="required">*</span>
             </label>
@@ -51,7 +53,7 @@
               <input
                 type="tel"
                 name="memberPhone"
-                class="burak-input member-phone"
+                class="baeum-input member-phone"
                 placeholder="+82 10-0000-0000"
                 required
               />
@@ -62,8 +64,8 @@
 
         <div class="auth-grid-2">
           <!-- Password -->
-          <div class="burak-form-group">
-            <label class="burak-label">
+          <div class="baeum-form-group">
+            <label class="baeum-label">
               <span>Master Password</span>
               <span class="required">*</span>
             </label>
@@ -72,7 +74,7 @@
                 type="password"
                 name="memberPassword"
                 id="signup-password"
-                class="burak-input member-password"
+                class="baeum-input member-password"
                 placeholder="Create password"
                 required
               />
@@ -89,8 +91,8 @@
           </div>
 
           <!-- Repeat Password -->
-          <div class="burak-form-group">
-            <label class="burak-label">
+          <div class="baeum-form-group">
+            <label class="baeum-label">
               <span>Confirm Password</span>
               <span class="required">*</span>
             </label>
@@ -99,7 +101,7 @@
                 type="password"
                 name="confirmPassword"
                 id="signup-confirm-password"
-                class="burak-input confirm-password"
+                class="baeum-input confirm-password"
                 placeholder="Repeat password"
                 required
               />
@@ -118,13 +120,12 @@
 
         <!-- Academy Logo Upload Area -->
         <div class="avatar-upload-wrap">
-          <div class="avatar-preview-box" style="width: 80px; height: 80px; min-width: 80px; min-height: 80px; max-width: 80px; max-height: 80px; border-radius: 12px; overflow: hidden; flex-shrink: 0;">
+          <div class="avatar-preview-box">
             <img
-              src="/img/default.jpeg"
+              src="/img/default-academy.svg"
               id="signup-avatar-preview"
               class="avatar-preview-img"
               alt="Academy Logo"
-              style="width: 100%; height: 100%; max-width: 80px; max-height: 80px; object-fit: cover; display: block;"
             />
           </div>
           <div class="avatar-meta">
@@ -132,7 +133,7 @@
             <span class="avatar-meta-desc">
               Upload your official academy logo or banner (JPG, PNG, or WEBP).
             </span>
-            <span id="avatar-file-name" style="font-size: 0.75rem; color: var(--accent-gold); font-weight: 600;"></span>
+            <span id="avatar-file-name"></span>
             <label for="input-file" class="avatar-choose-btn">
               <i class="fa-solid fa-cloud-arrow-up"></i>
               <span>Select File</span>
@@ -140,10 +141,9 @@
             <input
               type="file"
               id="input-file"
-              class="member-image"
+              class="member-image sr-only"
               name="memberImage"
               accept="image/jpeg,image/png,image/webp,image/jpg"
-              style="display: none;"
               required
             />
           </div>
@@ -164,12 +164,13 @@
           <div>
             <a href="/admin">
               <i class="fa-solid fa-arrow-left fa-xs mr-1"></i>
-              Return to Public Portal
+              Back to home
             </a>
           </div>
         </div>
       </form>
     </div>
+  </main>
   </div>
 
   <script type="text/javascript" src="/js/signup.js"></script>

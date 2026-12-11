@@ -81,16 +81,10 @@ courseController.createNewCourse = async (
 
     await courseService.createNewCourse(data);
 
-    res.send(
-      `<script> alert("Successfully Created"); window.location.replace('/admin/course/all') </script>`,
-    );
+    res.redirect("/admin/course/all?created=true");
   } catch (err) {
     console.log("Error, createNewCourse:", err);
-    const message =
-      err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG;
-    res.send(
-      `<script> alert("${message}"); window.location.replace('/admin/course/all') </script>`,
-    );
+    res.redirect("/admin/course/all?created=false");
   }
 };
 

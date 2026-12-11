@@ -1,41 +1,42 @@
-<nav class="burak-navbar">
-  <div class="burak-nav-inner">
-    <!-- Brand -->
-    <a href="/admin" class="burak-brand">
-      <div class="burak-brand-icon">
-        <i class="fa-solid fa-graduation-cap"></i>
-      </div>
-      <div class="burak-brand-title">
-        <span class="main-title">BAEUM</span>
-        <span class="sub-title">Academy &bull; Administration</span>
-      </div>
-    </a>
+<aside class="baeum-sidebar" id="baeum-sidebar">
+  <a href="/admin" class="baeum-brand">
+    <div class="baeum-brand-icon">
+      <i class="fa-solid fa-graduation-cap"></i>
+    </div>
+    <div class="baeum-brand-title">
+      <span class="main-title">Baeum Academy</span>
+      <span class="sub-title">배움 &bull; Administration</span>
+    </div>
+  </a>
 
-    <!-- Center Navigation Links -->
-    <div class="burak-nav-menu">
-      <a class="burak-nav-link" href="/admin">
-        <i class="fa-solid fa-compass"></i>
-        <span>Home</span>
+  <nav class="baeum-nav-menu" aria-label="Main">
+      <a class="baeum-nav-link" href="/admin">
+        <i class="fa-solid fa-chart-pie"></i>
+        <span>Dashboard</span>
       </a>
       <% if (member) { %>
-      <a class="burak-nav-link" href="/admin/course/all">
+      <a class="baeum-nav-link" href="/admin/course/all">
         <i class="fa-solid fa-book-open"></i>
         <span>Courses</span>
       </a>
-      <a class="burak-nav-link" href="/admin/user/all">
-        <i class="fa-solid fa-users"></i>
-        <span>Users</span>
+      <a class="baeum-nav-link" href="/admin/user/all">
+        <i class="fa-solid fa-user-graduate"></i>
+        <span>Students</span>
       </a>
+      <span class="baeum-nav-link disabled" aria-disabled="true">
+        <i class="fa-solid fa-clipboard-list"></i>
+        <span>Enrollments</span>
+        <span class="baeum-nav-soon">Soon</span>
+      </span>
       <% } %>
-    </div>
+  </nav>
 
-    <!-- Right User / Auth Status -->
-    <div class="burak-nav-auth" style="position: relative;">
+  <div class="baeum-sidebar-footer">
       <% if (member) { %>
       <!-- Clickable Admin Profile Section Trigger -->
       <button
         type="button"
-        class="burak-user-pill"
+        class="baeum-user-pill"
         id="admin-profile-trigger"
         aria-haspopup="true"
         aria-expanded="false"
@@ -45,33 +46,20 @@
           <img
             src="/<%= member.memberImage %>"
             alt="<%= member.memberNick %>"
-            class="burak-user-avatar"
-            style="width: 34px; height: 34px; min-width: 34px; min-height: 34px; max-width: 34px; max-height: 34px; border-radius: 50%; object-fit: cover; display: block;"
+            class="baeum-user-avatar"
             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
           />
-          <div class="burak-user-initials" style="display: none; width: 34px; height: 34px; border-radius: 50%;">
+          <div class="baeum-user-initials" style="display: none;">
             <%= member.memberNick.substring(0, 2).toUpperCase() %>
           </div>
         <% } else { %>
-          <div class="burak-user-initials" style="width: 34px; height: 34px; border-radius: 50%;">
+          <div class="baeum-user-initials">
             <%= member.memberNick.substring(0, 2).toUpperCase() %>
           </div>
         <% } %>
-        <span class="burak-user-name"><%= member.memberNick %></span>
+        <span class="baeum-user-name"><%= member.memberNick %></span>
         <i class="fa-solid fa-chevron-down admin-chevron"></i>
       </button>
-
-      <!-- Direct Functional Logout Button -->
-      <a
-        href="/admin/logout"
-        class="burak-logout-btn"
-        id="navbar-logout-btn"
-        onclick="return handleLogout(event)"
-        title="End current session and sign out"
-      >
-        <i class="fa-solid fa-arrow-right-from-bracket"></i>
-        <span>Logout</span>
-      </a>
 
       <!-- Admin Profile Details Popover -->
       <div class="admin-profile-popover" id="admin-profile-popover">
@@ -109,7 +97,7 @@
           <div class="admin-info-item">
             <i class="fa-solid fa-phone"></i>
             <div>
-              <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">Telephone</span>
+              <span class="d-block small">Telephone</span>
               <span class="info-val"><%= member.memberPhone || '+82 10-0000-0000' %></span>
             </div>
           </div>
@@ -118,23 +106,42 @@
           <div class="admin-info-item" style="align-items: flex-start;">
             <i class="fa-solid fa-quote-left mt-1"></i>
             <div>
-              <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">Academy Notes</span>
-              <span class="info-val" style="font-size: 0.825rem; font-weight: normal; color: var(--text-secondary);"><%= member.memberDescription %></span>
+              <span class="d-block small">Academy Notes</span>
+              <span class="info-val" style="font-size: 0.825rem; font-weight: normal; color: var(--text);"><%= member.memberDescription %></span>
             </div>
           </div>
           <% } %>
         </div>
       </div>
+      <!-- Direct Functional Logout Button -->
+      <a
+        href="/admin/logout"
+        class="baeum-logout-btn"
+        id="navbar-logout-btn"
+        onclick="return handleLogout(event)"
+        title="End current session and sign out"
+      >
+        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        <span>Logout</span>
+      </a>
+
       <% } else { %>
-      <a href="/admin/login" class="btn-ghost" style="padding: 0.45rem 1rem; font-size: 0.85rem;">
+      <a href="/admin/login" class="baeum-auth-link">
         <i class="fa-solid fa-right-to-bracket"></i>
         <span>Login</span>
       </a>
-      <a href="/admin/signup" class="btn-accent" style="padding: 0.45rem 1rem; font-size: 0.85rem;">
+      <a href="/admin/signup" class="baeum-auth-link">
         <i class="fa-solid fa-user-plus"></i>
         <span>Register</span>
       </a>
       <% } %>
-    </div>
   </div>
-</nav>
+</aside>
+<div class="baeum-backdrop" id="sidebar-backdrop"></div>
+
+<header class="baeum-topbar">
+  <button type="button" class="baeum-menu-btn" id="sidebar-toggle" aria-label="Open menu" aria-controls="baeum-sidebar" aria-expanded="false">
+    <i class="fa-solid fa-bars"></i>
+  </button>
+  <p class="baeum-topbar-title"><%= pageTitle %></p>
+</header>

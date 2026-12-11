@@ -16,14 +16,14 @@ window.showToast = function (title, message, type = "info", duration = 3500) {
   };
 
   const toast = document.createElement("div");
-  toast.className = `burak-toast toast-${type}`;
+  toast.className = `baeum-toast toast-${type}`;
   toast.innerHTML = `
-    <div class="burak-toast-icon">
+    <div class="baeum-toast-icon">
       <i class="${iconMap[type] || iconMap.info}"></i>
     </div>
-    <div class="burak-toast-content">
-      <div class="burak-toast-title">${title}</div>
-      <div class="burak-toast-msg">${message}</div>
+    <div class="baeum-toast-content">
+      <div class="baeum-toast-title">${title}</div>
+      <div class="baeum-toast-msg">${message}</div>
     </div>
     <button type="button" class="close text-muted ml-2" style="font-size: 1rem; opacity: 0.6;" onclick="this.parentElement.remove()">
       &times;
@@ -53,19 +53,37 @@ window.handleLogout = function (e) {
   return false;
 };
 
+// Skip jQuery animations for people who prefer reduced motion
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  $.fx.off = true;
+}
+
+// Sidebar toggle on narrow screens
+function setSidebar(open) {
+  $(".baeum-shell").toggleClass("sidebar-open", open);
+  $("#sidebar-toggle").attr("aria-expanded", String(open));
+}
+
+$(document).on("click", "#sidebar-toggle", () => setSidebar(true));
+$(document).on("click", "#sidebar-backdrop", () => setSidebar(false));
+$(document).on("keydown", (e) => {
+  if (e.key === "Escape") setSidebar(false);
+});
+
 // Global page load initializations
 document.addEventListener("DOMContentLoaded", function () {
   console.log("Baeum Academy UI Loaded");
 
   // Highlight active link in navbar based on current pathname
   const currentPath = window.location.pathname;
-  document.querySelectorAll(".burak-nav-link").forEach((link) => {
+  document.querySelectorAll("a.baeum-nav-link").forEach((link) => {
     const href = link.getAttribute("href");
     if (
       href === currentPath ||
       (href !== "/admin" && href !== "/admin/" && currentPath.startsWith(href))
     ) {
       link.classList.add("active");
+      link.setAttribute("aria-current", "page");
     }
   });
 

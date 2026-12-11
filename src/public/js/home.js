@@ -6,9 +6,9 @@ $(function () {
   console.log("Baeum Command Center Controller Initialized");
 
   // Subtle interactive hover ripples on action cards
-  $(".burak-card").on("mouseenter", function () {
-    $(this).find(".burak-card-icon").css("transform", "scale(1.08) rotate(-4deg)");
+  $(".baeum-card").on("mouseenter", function () {
+    $(this).find(".baeum-card-icon").css("transform", "scale(1.08) rotate(-4deg)");
   }).on("mouseleave", function () {
-    $(this).find(".burak-card-icon").css("transform", "");
+    $(this).find(".baeum-card-icon").css("transform", "");
   });
 });

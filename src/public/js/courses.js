@@ -37,6 +37,33 @@ $(function () {
     openBtn.trigger("click");
   }
 
+  // Popup after a course creation attempt
+  const created = urlParams.get("created");
+  if (created === "true" || created === "false") {
+    const success = created === "true";
+    const popup = document.getElementById("course-popup");
+
+    popup.classList.toggle("is-error", !success);
+    $("#course-popup-icon").attr(
+      "class",
+      success ? "fa-solid fa-circle-check" : "fa-solid fa-triangle-exclamation",
+    );
+    $("#course-popup-title").text(
+      success ? "Course Created" : "Course Not Created",
+    );
+    $("#course-popup-message").text(
+      success
+        ? "Your new course was added to the catalog. Set its status to PROCESS to publish it."
+        : "Something went wrong. Check that the course name is not already used, then try again.",
+    );
+    popup.showModal();
+
+    // Drop the flag so a refresh does not show the popup again
+    const url = new URL(window.location);
+    url.searchParams.delete("created");
+    window.history.replaceState({}, "", url);
+  }
+
   // Real-time Course Status Asynchronous Update
   $(".new-course-status").on("change", async function () {
     const select = $(this);

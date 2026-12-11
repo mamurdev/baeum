@@ -1,219 +1,122 @@
 /* ==========================================================================
-   BAEUM ACADEMY HOME / COMMAND CENTER
+   BAEUM ACADEMY DASHBOARD
    ========================================================================== */
 
-.home-container {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-.home-main-wrap {
-  max-width: 1360px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 3rem 1.5rem 5rem 1.5rem;
-}
-
-/* Hero Section */
 .home-hero {
   position: relative;
-  border-radius: var(--radius-xl);
-  background: linear-gradient(135deg, #FFFFFF 0%, #FFF7F2 100%);
-  border: 1px solid var(--border-subtle);
-  padding: 3.5rem 3rem;
   overflow: hidden;
-  box-shadow: var(--shadow-md);
-  margin-bottom: 2.5rem;
+  padding: 2.5rem;
+  margin-bottom: 1.5rem;
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, var(--primary-dark), var(--primary));
+  color: var(--on-dark);
 }
 
-.home-hero::before {
-  content: "";
+/* Large faded 배움 ("learning") watermark */
+.home-hero::after {
+  content: "배움";
   position: absolute;
-  top: -20%;
-  right: -10%;
-  width: 480px;
-  height: 480px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(200, 75, 49, 0.08) 0%, transparent 70%);
+  right: 2rem;
+  bottom: -2.25rem;
+  font-size: 9rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--on-dark-tint);
   pointer-events: none;
 }
 
+.home-hero > * { position: relative; z-index: 1; }
+
 .home-hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 0.85rem;
-  background: #FFF4F0;
-  border: 1px solid rgba(200, 75, 49, 0.25);
-  border-radius: var(--radius-pill);
-  color: var(--accent-primary);
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  color: var(--highlight);
   font-size: 0.8rem;
   font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-bottom: 1.5rem;
 }
 
-.pulse-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent-primary);
-  box-shadow: 0 0 8px var(--accent-primary);
-  animation: pulse 2s infinite;
-}
+.home-hero-title { color: var(--on-dark); font-size: 2.25rem; margin-bottom: 0.75rem; }
 
-@keyframes pulse {
-  0% { transform: scale(0.95); opacity: 0.7; }
-  50% { transform: scale(1.3); opacity: 1; }
-  100% { transform: scale(0.95); opacity: 0.7; }
-}
+.home-hero-desc { max-width: 560px; color: var(--on-dark-muted); margin-bottom: 1.5rem; }
 
-.home-hero-title {
-  font-family: var(--font-display);
-  font-size: 2.75rem;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  margin-bottom: 1rem;
-  color: var(--text-primary);
-}
+.home-hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
-.home-hero-desc {
-  max-width: 680px;
-  font-size: 1.05rem;
-  color: var(--text-secondary);
-  line-height: 1.6;
-  margin-bottom: 2rem;
+.home-hero-actions .btn-accent {
+  background: var(--highlight);
+  border-color: var(--highlight);
+  color: var(--primary-dark);
 }
-
-.home-hero-actions {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
+.home-hero-actions .btn-ghost {
+  background: transparent;
+  border-color: var(--on-dark-muted);
+  color: var(--on-dark);
 }
+.home-hero-actions .btn-ghost:hover { background: var(--on-dark-tint); }
+.home-hero-actions a:focus-visible { outline-color: var(--highlight); }
 
-/* Feature / Action Cards Grid */
 .home-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 1.5rem;
-  margin-bottom: 2.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
 }
 
-.burak-card {
-  position: relative;
-  background: #FFFFFF;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  padding: 2.25rem 2rem;
+.baeum-card {
   display: flex;
   flex-direction: column;
-  transition: all var(--transition-base);
-  box-shadow: var(--shadow-sm);
-  text-decoration: none;
-  overflow: hidden;
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  transition: border-color 0.15s ease, transform 0.15s ease;
 }
+.baeum-card:hover { color: var(--text); border-color: var(--accent); transform: translateY(-2px); }
 
-.burak-card::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--accent-primary), #E05338);
-  opacity: 0;
-  transition: opacity var(--transition-fast);
-}
-
-.burak-card:hover {
-  background: #FFFFFF;
-  border-color: var(--border-accent);
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md), var(--shadow-warm);
-}
-
-.burak-card:hover::after {
-  opacity: 1;
-}
-
-.burak-card-top {
+.baeum-card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
 }
 
-.burak-card-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: var(--radius-md);
-  background: var(--accent-primary-light);
-  border: 1px solid rgba(200, 75, 49, 0.2);
-  color: var(--accent-primary);
+.baeum-card-icon {
+  width: 48px;
+  height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.4rem;
-  transition: transform var(--transition-base);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 1.25rem;
 }
 
-.burak-card:hover .burak-card-icon {
-  transform: scale(1.08) rotate(-5deg);
-  background: var(--accent-primary);
-  color: #FFFFFF;
-}
-
-.burak-card-tag {
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+.baeum-card-tag {
   color: var(--text-muted);
-}
-
-.burak-card-title {
-  font-size: 1.35rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  margin-bottom: 0.6rem;
-  color: var(--text-primary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.burak-card-desc {
-  font-size: 0.925rem;
-  color: var(--text-secondary);
-  line-height: 1.55;
-  margin-bottom: 1.5rem;
-  flex: 1;
-}
+.baeum-card-title { font-size: 1.2rem; margin-bottom: 0.4rem; }
 
-.burak-card-link {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--accent-primary);
+.baeum-card-desc { flex: 1; color: var(--text-muted); font-size: 0.9rem; }
+
+.baeum-card-link {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  transition: gap var(--transition-fast);
+  gap: 0.5rem;
+  color: var(--accent-strong);
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 
-.burak-card:hover .burak-card-link {
-  color: var(--accent-primary-hover);
-  gap: 0.75rem;
-}
-
-
-@media (max-width: 768px) {
-  .home-hero {
-    padding: 2.5rem 1.5rem;
-  }
-  .home-hero-title {
-    font-size: 2rem;
-  }
-  .philosophy-banner {
-    padding: 1.75rem 1.5rem;
-  }
+@media (max-width: 600px) {
+  .home-hero { padding: 1.75rem 1.25rem; }
+  .home-hero-title { font-size: 1.75rem; }
+  .home-hero::after { display: none; }
 }

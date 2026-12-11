@@ -2,21 +2,20 @@
 <link rel="stylesheet" type="text/css" href="/css/home.css" />
 
 <body>
-  <div class="home-container">
-    <%- include('includes/navbar') %>
+  <div class="home-container baeum-shell">
+    <%- include('includes/navbar', { pageTitle: 'Dashboard' }) %>
 
-    <main class="home-main-wrap">
+    <main class="baeum-main">
       <!-- Hero Command Banner -->
       <section class="home-hero">
         <div class="home-hero-badge">
-          <span class="pulse-dot"></span>
-          <span>Live Operations Console</span>
+          <span>Academy Administration</span>
         </div>
         <h1 class="home-hero-title">
           <% if (member) { %>
-            Welcome back, Instructor <%= member.memberNick %>
+            Welcome back, <%= member.memberNick %>
           <% } else { %>
-            Learning Starts Here &bull; Baeum Academy
+            Welcome to Baeum Academy
           <% } %>
         </h1>
         <p class="home-hero-desc">
@@ -49,54 +48,54 @@
       <!-- Action Cards -->
       <section class="home-cards-grid">
         <!-- Card 1: Course Management -->
-        <a href="/admin/course/all" class="burak-card">
-          <div class="burak-card-top">
-            <div class="burak-card-icon">
+        <a href="/admin/course/all" class="baeum-card">
+          <div class="baeum-card-top">
+            <div class="baeum-card-icon">
               <i class="fa-solid fa-graduation-cap"></i>
             </div>
-            <span class="burak-card-tag">Course Catalog</span>
+            <span class="baeum-card-tag">Course Catalog</span>
           </div>
-          <h2 class="burak-card-title">Course Management</h2>
-          <p class="burak-card-desc">
+          <h2 class="baeum-card-title">Course Management</h2>
+          <p class="baeum-card-desc">
             Organize courses across math, programming, languages, science, and art. Adjust pricing, durations, and real-time course availability.
           </p>
-          <div class="burak-card-link">
+          <div class="baeum-card-link">
             <span>Access Courses</span>
             <i class="fa-solid fa-arrow-right"></i>
           </div>
         </a>
 
         <!-- Card 2: Users & Students -->
-        <a href="/admin/user/all" class="burak-card">
-          <div class="burak-card-top">
-            <div class="burak-card-icon">
+        <a href="/admin/user/all" class="baeum-card">
+          <div class="baeum-card-top">
+            <div class="baeum-card-icon">
               <i class="fa-solid fa-address-book"></i>
             </div>
-            <span class="burak-card-tag">Accounts & Staff</span>
+            <span class="baeum-card-tag">Accounts & Staff</span>
           </div>
-          <h2 class="burak-card-title">Students Directory</h2>
-          <p class="burak-card-desc">
+          <h2 class="baeum-card-title">Students Directory</h2>
+          <p class="baeum-card-desc">
             Browse registered students and system users. Audit contact telephone numbers and control membership status permissions.
           </p>
-          <div class="burak-card-link">
+          <div class="baeum-card-link">
             <span>View Students</span>
             <i class="fa-solid fa-arrow-right"></i>
           </div>
         </a>
 
         <!-- Card 3: Quick Add Course -->
-        <a href="/admin/course/all?openCreate=true" class="burak-card">
-          <div class="burak-card-top">
-            <div class="burak-card-icon">
+        <a href="/admin/course/all?openCreate=true" class="baeum-card">
+          <div class="baeum-card-top">
+            <div class="baeum-card-icon">
               <i class="fa-solid fa-circle-plus"></i>
             </div>
-            <span class="burak-card-tag">New Additions</span>
+            <span class="baeum-card-tag">New Additions</span>
           </div>
-          <h2 class="burak-card-title">Launch New Course</h2>
-          <p class="burak-card-desc">
+          <h2 class="baeum-card-title">Launch New Course</h2>
+          <p class="baeum-card-desc">
             Introduce new courses into the live catalog with structured durations and high-resolution cover photography.
           </p>
-          <div class="burak-card-link">
+          <div class="baeum-card-link">
             <span>Create Course</span>
             <i class="fa-solid fa-arrow-right"></i>
           </div>

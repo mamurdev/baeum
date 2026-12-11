@@ -2,7 +2,9 @@
 <link rel="stylesheet" type="text/css" href="/css/login.css" />
 
 <body>
-  <div class="auth-page-container">
+  <div class="auth-layout">
+  <%- include('includes/auth-aside') %>
+  <main class="auth-page-container">
     <div class="auth-card">
       <div class="auth-header">
         <div class="auth-brand-emblem">
@@ -14,8 +16,8 @@
 
       <form action="/admin/login" method="POST" id="login-form">
         <!-- Academy Nickname / Username -->
-        <div class="burak-form-group">
-          <label class="burak-label">
+        <div class="baeum-form-group">
+          <label class="baeum-label">
             <span>Academy / Username</span>
             <span class="required">*</span>
           </label>
@@ -23,7 +25,7 @@
             <input
               type="text"
               name="memberNick"
-              class="burak-input member-nick"
+              class="baeum-input member-nick"
               placeholder="e.g. baeum_seoul"
               required
               autofocus
@@ -33,8 +35,8 @@
         </div>
 
         <!-- Password -->
-        <div class="burak-form-group">
-          <label class="burak-label">
+        <div class="baeum-form-group">
+          <label class="baeum-label">
             <span>Master Password</span>
             <span class="required">*</span>
           </label>
@@ -43,7 +45,7 @@
               type="password"
               name="memberPassword"
               id="login-password"
-              class="burak-input member-password"
+              class="baeum-input member-password"
               placeholder="••••••••••••"
               required
             />
@@ -74,12 +76,13 @@
           <div>
             <a href="/admin">
               <i class="fa-solid fa-arrow-left fa-xs mr-1"></i>
-              Return to Public Portal
+              Back to home
             </a>
           </div>
         </div>
       </form>
     </div>
+  </main>
   </div>
 
   <script>

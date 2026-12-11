@@ -2,10 +2,10 @@
 <link rel="stylesheet" type="text/css" href="/css/courses.css" />
 
 <body>
-  <div class="courses-container">
-    <%- include('includes/navbar') %>
+  <div class="courses-container baeum-shell">
+    <%- include('includes/navbar', { pageTitle: 'Courses' }) %>
 
-    <main class="courses-main-wrap">
+    <main class="baeum-main">
       <!-- Header Controls Bar -->
       <div class="menu-header-bar">
         <div class="menu-header-left">
@@ -43,10 +43,10 @@
       <section class="dish-create-card" id="dish-create-card">
         <div class="dish-create-header">
           <div class="dish-create-title">
-            <i class="fa-solid fa-graduation-cap" style="color: var(--accent-primary);"></i>
+            <i class="fa-solid fa-graduation-cap"></i>
             <span>Add New Course</span>
           </div>
-          <button type="button" class="btn-ghost" id="cancel-btn" style="padding: 0.4rem 0.85rem; font-size: 0.8rem;">
+          <button type="button" class="btn-ghost" id="cancel-btn">
             <i class="fa-solid fa-xmark"></i>
             <span>Close</span>
           </button>
@@ -63,8 +63,8 @@
           
           <div class="dish-create-grid">
             <!-- Course Name -->
-            <div class="burak-form-group">
-              <label class="burak-label" for="form-course-name">
+            <div class="baeum-form-group">
+              <label class="baeum-label" for="form-course-name">
                 <span>Course Name</span>
                 <span class="required">*</span>
               </label>
@@ -72,19 +72,19 @@
                 type="text"
                 id="form-course-name"
                 name="courseName"
-                class="burak-input"
+                class="baeum-input"
                 placeholder="e.g. Full-Stack TypeScript Bootcamp"
                 required
               />
             </div>
 
             <!-- Course Category -->
-            <div class="burak-form-group">
-              <label class="burak-label" for="form-course-category">
+            <div class="baeum-form-group">
+              <label class="baeum-label" for="form-course-category">
                 <span>Course Category</span>
                 <span class="required">*</span>
               </label>
-              <select id="form-course-category" name="courseCategory" class="burak-select course-category">
+              <select id="form-course-category" name="courseCategory" class="baeum-select course-category">
                 <option value="MATH">MATH</option>
                 <option value="PROGRAMMING" selected>PROGRAMMING</option>
                 <option value="ENGLISH">ENGLISH</option>
@@ -96,8 +96,8 @@
             </div>
 
             <!-- Course Price -->
-            <div class="burak-form-group">
-              <label class="burak-label" for="form-course-price">
+            <div class="baeum-form-group">
+              <label class="baeum-label" for="form-course-price">
                 <span>Price ($)</span>
                 <span class="required">*</span>
               </label>
@@ -105,7 +105,7 @@
                 type="number"
                 id="form-course-price"
                 name="coursePrice"
-                class="burak-input"
+                class="baeum-input"
                 placeholder="e.g. 99.00"
                 step="0.01"
                 min="0"
@@ -114,12 +114,12 @@
             </div>
 
             <!-- Course Duration -->
-            <div class="burak-form-group">
-              <label class="burak-label" for="form-course-duration">
+            <div class="baeum-form-group">
+              <label class="baeum-label" for="form-course-duration">
                 <span>Course Duration</span>
                 <span class="required">*</span>
               </label>
-              <select id="form-course-duration" name="courseDuration" class="burak-select">
+              <select id="form-course-duration" name="courseDuration" class="baeum-select">
                 <option value="ONE_MONTH" selected>ONE_MONTH</option>
                 <option value="THREE_MONTHS">THREE_MONTHS</option>
                 <option value="SIX_MONTHS">SIX_MONTHS</option>
@@ -129,15 +129,15 @@
           </div>
 
           <!-- Description (REQUIRED in Mongoose Schema) -->
-          <div class="burak-form-group">
-            <label class="burak-label" for="form-course-description">
+          <div class="baeum-form-group">
+            <label class="baeum-label" for="form-course-description">
               <span>Course Description &amp; Syllabus</span>
               <span class="required">*</span>
             </label>
             <textarea
               id="form-course-description"
               name="courseDescription"
-              class="burak-textarea"
+              class="baeum-textarea"
               rows="3"
               placeholder="e.g. Comprehensive introduction to algorithms, data structures, and modern web development."
               required
@@ -146,7 +146,7 @@
 
           <!-- Image Upload Slots -->
           <div class="image-upload-section">
-            <label class="burak-label">
+            <label class="baeum-label">
               <span>Course Photography (Slot 1 Required)</span>
               <span class="required">*</span>
             </label>
@@ -287,15 +287,15 @@
       </div>
 
       <!-- Courses Table -->
-      <div class="burak-table-container">
-        <table class="burak-table">
+      <div class="baeum-table-container">
+        <table class="baeum-table">
           <thead>
             <tr>
               <th style="width: 50px;">#</th>
               <th>Course &amp; Description</th>
               <th>Category</th>
               <th>Duration</th>
-              <th>Price</th>
+              <th class="num">Price</th>
               <th style="width: 150px;">Status</th>
             </tr>
           </thead>
@@ -307,7 +307,7 @@
                   data-category="<%= value.courseCategory %>"
                   data-name="<%= value.courseName %>"
                 >
-                  <td style="color: var(--text-faint); font-weight: 700;"><%= index + 1 %></td>
+                  <td class="row-index"><%= index + 1 %></td>
                   <td>
                     <div class="dish-name-cell">
                       <div class="dish-thumb-box">
@@ -316,7 +316,6 @@
                             src="/<%= value.courseImages[0] %>"
                             alt="<%= value.courseName %>"
                             class="dish-thumb-img"
-                            style="width: 56px; height: 56px; min-width: 56px; min-height: 56px; max-width: 56px; max-height: 56px; object-fit: cover; display: block;"
                             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
                           />
                           <i class="fa-solid fa-graduation-cap dish-thumb-placeholder" style="display: none;"></i>
@@ -337,17 +336,17 @@
                   <td>
                     <span class="category-chip">
                       <% if (value.courseCategory === 'MATH') { %>
-                        <i class="fa-solid fa-square-root-variable" style="color: #C84B31;"></i>
+                        <i class="fa-solid fa-square-root-variable"></i>
                       <% } else if (value.courseCategory === 'PROGRAMMING') { %>
-                        <i class="fa-solid fa-code" style="color: #0284C7;"></i>
+                        <i class="fa-solid fa-code"></i>
                       <% } else if (value.courseCategory === 'ENGLISH') { %>
-                        <i class="fa-solid fa-book" style="color: #15803D;"></i>
+                        <i class="fa-solid fa-book"></i>
                       <% } else if (value.courseCategory === 'KOREAN') { %>
-                        <i class="fa-solid fa-language" style="color: #7C3AED;"></i>
+                        <i class="fa-solid fa-language"></i>
                       <% } else if (value.courseCategory === 'SCIENCE') { %>
-                        <i class="fa-solid fa-flask" style="color: #0D9488;"></i>
+                        <i class="fa-solid fa-flask"></i>
                       <% } else if (value.courseCategory === 'ART') { %>
-                        <i class="fa-solid fa-palette" style="color: #D97706;"></i>
+                        <i class="fa-solid fa-palette"></i>
                       <% } else { %>
                         <i class="fa-solid fa-tag"></i>
                       <% } %>
@@ -355,11 +354,11 @@
                     </span>
                   </td>
                   <td>
-                    <span style="font-weight: 700; color: var(--text-secondary);">
+                    <span>
                       <%= value.courseDuration %>
                     </span>
                   </td>
-                  <td>
+                  <td class="num">
                     <span class="dish-price">$<%= Number(value.coursePrice).toFixed(2) %></span>
                   </td>
                   <td>
@@ -385,7 +384,7 @@
                   <div class="table-empty-icon">
                     <i class="fa-solid fa-magnifying-glass"></i>
                   </div>
-                  <div style="font-weight: 700; font-size: 1.15rem; color: var(--text-primary); margin-bottom: 0.5rem;">
+                  <div class="table-empty-title">
                     No Courses Found
                   </div>
                   <div>Select a different category tab or clear your search term.</div>
@@ -397,6 +396,18 @@
       </div>
     </main>
   </div>
+
+  <!-- Course Creation Result Popup -->
+  <dialog class="course-popup" id="course-popup" aria-labelledby="course-popup-title">
+    <div class="course-popup-icon">
+      <i class="fa-solid fa-circle-check" id="course-popup-icon"></i>
+    </div>
+    <h2 id="course-popup-title"></h2>
+    <p id="course-popup-message"></p>
+    <form method="dialog">
+      <button type="submit" class="btn-accent">OK</button>
+    </form>
+  </dialog>
 
   <script type="text/javascript" src="/js/courses.js"></script>
 
