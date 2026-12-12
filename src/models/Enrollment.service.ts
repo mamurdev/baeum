@@ -177,6 +177,10 @@ class EnrollmentService {
         {
           memberId: memberId,
           _id: enrollmentId,
+          // Only a pending enrollment can be paid, so points are given once
+          ...(enrollmentStatus === EnrollmentStatus.PROCESS && {
+            enrollmentStatus: EnrollmentStatus.PAUSE,
+          }),
         },
         { enrollmentStatus: enrollmentStatus },
         { new: true },
@@ -186,7 +190,11 @@ class EnrollmentService {
     if (!result) throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
 
     if (enrollmentStatus === EnrollmentStatus.PROCESS) {
-      await this.memberService.addUserPoint(member, 1);
+      // One point per course in the enrollment
+      const courseCount = await this.enrollmentItemModel.countDocuments({
+        enrollmentId: result._id,
+      });
+      await this.memberService.addUserPoint(member, courseCount);
     }
 
     return result;
@@ -294,9 +302,12 @@ class EnrollmentService {
     if (!result) throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
 
     if (status === EnrollmentStatus.PROCESS) {
+      const courseCount = await this.enrollmentItemModel.countDocuments({
+        enrollmentId: result._id,
+      });
       await this.memberService.addUserPoint(
         { _id: result.memberId } as Member,
-        1,
+        courseCount,
       );
     }
 
