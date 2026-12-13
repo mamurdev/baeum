@@ -82,12 +82,14 @@ class EnrollmentService {
     });
 
     const memberId = shapeIntoMongooseObjectId(member._id);
-    const amount = verifiedInput.reduce(
-      (accumulator: number, item: EnrollmentItemInput) => {
-        return accumulator + item.coursePrice;
-      },
-      0,
-    );
+    // Round to cents so 129.99 + 79.99 doesn't become 209.98000000000002
+    const amount = Math.round(
+      verifiedInput.reduce(
+        (accumulator: number, item: EnrollmentItemInput) =>
+          accumulator + item.coursePrice * 100,
+        0,
+      ),
+    ) / 100;
 
     try {
       const newEnrollment: Enrollment = await this.enrollmentModel.create({
